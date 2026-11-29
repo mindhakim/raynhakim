@@ -59,7 +59,8 @@ yang sudah tayang), catat di sini lalu commit dan push.
 - **Portofolio:** carousel LinkedIn 9 slide (PDF 1080×1350) ada di
   `portofolio/linkedin-tuatuatau/` (`carousel.html`, render dengan
   `NODE_PATH=$(npm root -g) node render.js`, caption di `caption-linkedin.txt`).
-  Gaya: latar gelap, judul putih tebal, aksen hijau logo.
+  Gaya (permintaan pemilik): **visual simpel, latar putih polos, tanpa gradasi**;
+  judul hitam tebal, aksen hijau logo.
 - **Cara Claude membantu:** ide topik dan pertanyaan, judul thumbnail, caption
   dan hashtag, naskah pembuka, serta grafis (logo, judul, lower third,
   subtitle) di Remotion kalau pemilik mengunggah footage. Default kartun dan
