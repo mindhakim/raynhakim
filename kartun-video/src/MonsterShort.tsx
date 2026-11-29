@@ -47,13 +47,13 @@ const handPos = (deg: number, s: number) => {
 };
 
 // Pseudo random, deterministic
-const rand = (n: number) => {
+export const rand = (n: number) => {
   const x = Math.sin(n * 12.9898) * 43758.5453;
   return x - Math.floor(x);
 };
 
 // Soft "fur tuft" outline around an ellipse
-const furPath = (
+export const furPath = (
   cx: number,
   cy: number,
   rx: number,
@@ -153,7 +153,7 @@ const Tree: React.FC<{
   );
 };
 
-const Jungle: React.FC = () => {
+export const Jungle: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill>
@@ -245,7 +245,7 @@ const Jungle: React.FC = () => {
   );
 };
 
-const ForegroundLeaves: React.FC = () => {
+export const ForegroundLeaves: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <svg
@@ -602,20 +602,49 @@ const Eye: React.FC<{
   );
 };
 
-const Monster: React.FC = () => {
+/**
+ * Pose untuk memakai Monster di video lain. Semua opsional: yang tidak diisi
+ * mengikuti timeline asli MonsterShort.
+ * Koordinat lokal monster: kotak 640 x 760 (bahu kanan di 530,470).
+ */
+export type MonsterPose = {
+  readonly x?: number;
+  readonly y?: number;
+  readonly skala?: number;
+  /** Lengan kanan: a = sudut (derajat, -90 = lurus ke kanan), s = panjang relatif (1 = 300px) */
+  readonly lenganKanan?: { readonly a: number; readonly s: number };
+  readonly lenganKiri?: number;
+  /** 0 = tertutup, 1 = menganga */
+  readonly mulut?: number;
+  /** Arah lirikan, -1..1 */
+  readonly lirik?: readonly [number, number];
+  readonly senang?: boolean;
+  readonly pegangBatu?: boolean;
+  /** Gambar tambahan (svg) di koordinat lokal monster, mis. paha ayam di tangan */
+  readonly aksesoris?: React.ReactNode;
+};
+
+export const Monster: React.FC<{ readonly pose?: MonsterPose }> = ({ pose }) => {
   const frame = useCurrentFrame();
-  const r = rightArm(frame);
-  const la = leftArmAngle(frame);
-  const open = mouthOpen(frame);
+  const r = pose?.lenganKanan ?? rightArm(frame);
+  const la = pose?.lenganKiri ?? leftArmAngle(frame);
+  const open = pose?.mulut ?? mouthOpen(frame);
 
   const cyc = frame % 95;
   const blink = cyc < 6 ? Math.sin((cyc / 6) * Math.PI) : 0;
-  const happy = frame > 655 || (frame > 210 && frame < 240) ? 1 : 0;
+  const happy =
+    pose?.senang !== undefined
+      ? Number(pose.senang)
+      : frame > 655 || (frame > 210 && frame < 240)
+        ? 1
+        : 0;
 
   // Where to look
   let lx = 0;
   let ly = 0;
-  if (frame > 60 && frame < 260) {
+  if (pose?.lirik) {
+    [lx, ly] = pose.lirik;
+  } else if (frame > 60 && frame < 260) {
     lx = 0.8;
     ly = 0.7;
   } else if (frame >= 260 && frame < 477) {
@@ -628,18 +657,19 @@ const Monster: React.FC = () => {
 
   const breathe = 1 + Math.sin(frame * 0.12) * 0.015;
   const lowerLip = 520 + open * 90;
+  const skala = pose?.skala ?? 1;
 
   return (
     <Interactive.Div
       name="Monster"
       style={{
         position: "absolute",
-        left: MONSTER_X,
-        top: MONSTER_Y,
+        left: pose?.x ?? MONSTER_X,
+        top: pose?.y ?? MONSTER_Y,
         width: 640,
         height: 760,
         transformOrigin: "320px 760px",
-        scale: `1 ${breathe}`,
+        scale: `${skala} ${breathe * skala}`,
       }}
     >
       <svg width={640} height={760} viewBox="0 0 640 760" style={{ overflow: "visible" }}>
@@ -707,8 +737,9 @@ const Monster: React.FC = () => {
           y={SHOULDER_R.y}
           angle={r.a}
           len={ARM_BASE * r.s}
-          holdStone={frame > 70 && frame < 175}
+          holdStone={pose?.pegangBatu ?? (pose ? false : frame > 70 && frame < 175)}
         />
+        {pose?.aksesoris}
       </svg>
     </Interactive.Div>
   );

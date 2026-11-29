@@ -79,11 +79,35 @@ tidak perlu, dan kirim hasil akhirnya sebagai file MP4 (pakai SendUserFile).
 
 | Karakter | File | Deskripsi |
 |---|---|---|
-| Monster hutan | `kartun-video/src/MonsterShort.tsx` (komponen `Monster`) | Gempal, berbulu ungu, 3 mata hijau, taring besar, selalu tersenyum, tangan panjang berkuku. Tinggal di hutan dekat gua. |
+| Monster hutan | `kartun-video/src/MonsterShort.tsx` (komponen `Monster`, terima prop `pose`: posisi, skala, lengan, mulut, lirikan, senang, aksesoris) | Gempal, berbulu ungu, 3 mata hijau, taring besar, selalu tersenyum, tangan panjang berkuku. Tinggal di hutan dekat gua. |
 | Anak kecil | `kartun-video/src/Character.tsx` | Kartun sederhana: kaos kuning, celana biru, rambut cokelat. |
 
 Untuk episode baru dengan karakter yang sama, pakai ulang komponennya. Jangan
-menggambar ulang dari nol supaya bentuknya tetap konsisten.
+menggambar ulang dari nol supaya bentuknya tetap konsisten. Latar hutan
+(`Jungle`, `ForegroundLeaves`) juga diekspor dari `MonsterShort.tsx`; latar dalam
+gua (`GuaDalam`) ada di `src/cerita/episode/GuaMonster.tsx`.
+
+## Template CeritaShort (gaya video bercerita)
+
+Hasil bedah video referensi pemilik. Resep lengkap (rumus cerita, visual,
+spesifikasi caption) ada di `kartun-video/RESEP-CERITA.md`; baca dulu sebelum
+menulis naskah episode cerita.
+
+- Kode: `kartun-video/src/cerita/` (`CeritaShort.tsx` = template, `jadwal.ts` =
+  pembagi waktu caption, `tipe.ts` = bentuk data, `episode/` = satu file per episode).
+- Satu episode = daftar adegan: `naskah`, `visual` (komponen yang menerima
+  `kataFrame` supaya animasi pas dengan kata), `vo`, `gerak`, `suasana`, `sfx`.
+- Caption gaya ini **berbeda** dari default di atas: Jost ExtraBold kuning
+  `#F2C51F` bergaris hitam, 1–3 kata, di 79% tinggi layar, tanpa kotak.
+  Pakai gaya ini untuk konten cerita; gaya default tetap untuk konten lain.
+- Timing caption dari VO: `pip install faster-whisper`, lalu
+  `python3 -I scripts/timing_vo.py vo/<episode> src/cerita/episode/<episode>.timing.json`,
+  import JSON-nya ke `timing:` di episode. Tanpa VO, caption memakai perkiraan
+  165 kata/menit.
+- Musik latar & efek suara buatan kode: `python3 -I scripts/audio_sintetis.py`
+  (`public/musik/latar-misteri.mp3`, `public/sfx/ketuk.mp3`, `public/sfx/dum.mp3`).
+- Daftarkan episode di `Root.tsx`: komponen pembungkus kecil +
+  `durationInFrames={durasiEpisode(episode, 30)}`.
 
 ## Proyek Remotion
 
@@ -94,6 +118,7 @@ sebagai `<Composition>` di `src/Root.tsx`.
 |---|---|
 | `Kartun` | Demo 12 detik, anak kecil menyapa (16:9) |
 | `MonsterShort` | Monster bakar ayam, 24 detik, dengan voice over (9:16) |
+| `CeritaGuaMonster` | Demo template CeritaShort: anak di gua monster, 30 detik, tanpa VO (kredit ElevenLabs habis saat dibuat) (9:16) |
 
 ### Render di sesi cloud
 
