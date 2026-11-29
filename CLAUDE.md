@@ -63,7 +63,10 @@ yang sudah tayang), catat di sini lalu commit dan push.
   kasih konteks"); (2) format cerita bikin penonton betah ("nggak minta
   definisi, minta cerita"); (3) seri dengan identitas dan ciri khas bikin
   penonton balik lagi. Nada tulisan: personal, orang pertama ("saya").
-- **Portofolio:** carousel LinkedIn 10 slide (PDF 1080×1350) ada di
+- **Open collab (CTA standar):** coffee shop (lokasi syuting), usaha & UMKM
+  (cerita usaha jadi episode), brand (integrasi natural), dan calon narasumber.
+  Kontak: DM @tuatuatau (Instagram & Threads) atau @raynhakim.
+- **Portofolio:** carousel LinkedIn 11 slide (PDF 1080×1350) ada di
   `portofolio/linkedin-tuatuatau/` (`carousel.html`, render dengan
   `NODE_PATH=$(npm root -g) node render.js`, caption di `caption-linkedin.txt`).
   Gaya (permintaan pemilik): **visual simpel, latar putih polos, tanpa gradasi**;
