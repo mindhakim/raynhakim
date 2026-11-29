@@ -1,8 +1,7 @@
 import type React from "react";
 import type { NamaSuasana } from "../gaya/palet";
 
-/** Gerak kamera pelan di tiap adegan (video referensi tidak pernah diam). */
-export type Gerak = "dorong" | "tarik" | "geser-kiri" | "geser-kanan" | "naik" | "diam";
+import type { Gerak, GerakKamera } from "./kamera";
 
 /** Warna suasana: dingin = bahaya/gelap, hangat = aman/harapan. */
 export type Suasana = "dingin" | "hangat" | "gelap" | "netral";
@@ -30,6 +29,16 @@ export type Sfx = {
   readonly volume?: number;
 };
 
+/** Potongan shot di dalam satu adegan (ganti sudut kamera tanpa ganti narasi). */
+export type Shot = {
+  /** Mulai saat kata ke-n narasi diucapkan */
+  readonly kata: number;
+  readonly gerak?: Gerak | GerakKamera;
+  readonly fokus?: readonly [number, number];
+  /** Gambar lain untuk shot ini; kosong = gambar adegan yang sama */
+  readonly visual?: React.FC<VisualProps>;
+};
+
 export type Adegan = {
   readonly id: string;
   /** Teks narasi. Tag emosi ElevenLabs seperti [excited] otomatis dibuang dari caption. */
@@ -39,7 +48,12 @@ export type Adegan = {
   readonly vo?: string;
   /** Paksa durasi adegan (detik). Biasanya tidak perlu. */
   readonly durasi?: number;
-  readonly gerak?: Gerak;
+  /** Preset gerak kamera atau gerak buatan sendiri (lihat kamera.tsx) */
+  readonly gerak?: Gerak | GerakKamera;
+  /** Titik fokus zoom kamera, px di frame 1080x1920 */
+  readonly fokus?: readonly [number, number];
+  /** Shot tambahan. Referensi ganti shot tiap ±1,5-3 detik. */
+  readonly shot?: readonly Shot[];
   readonly suasana?: Suasana;
   /** Pakai lapisan "gaya buku cerita" (src/gaya) dengan suasana ini, menggantikan `suasana`. */
   readonly gaya?: NamaSuasana;

@@ -57,6 +57,11 @@ siap salin: `kartun-video/GAYA-ANIMASI.md`. Kit kodenya di `kartun-video/src/gay
   garis tinta tipis `tinta()`, warna datar dari `PALET`, tekstur pakai
   `Arsiran`/`Goresan`, cahaya sinematik, dan `LapisanGaya` paling atas
   (di CeritaShort cukup isi `gaya: "senja" | "siang" | "malam" | "bawahTanah" | "bawahAir"`).
+- Gerak kamera & tone **terukur** dari referensi (lihat bagian 4 dan 4b di panduan):
+  shot ±1,5–3 detik (pakai `shot: [{ kata, gerak, fokus }]`), dolly besar
+  dengan momentum, parallax lewat `<Lapis dalam kabur>` dan `<Latar>` dari
+  `src/cerita/kamera.tsx`, grading per suasana `filterFilm()` otomatis kalau
+  adegan punya `gaya`. Cek hasil dengan mengukur, jangan hanya dilihat.
 - Gambar/klip dari alat AI bisa langsung jadi adegan: `gambar("adegan/x.png")`
   atau `klip("adegan/x.mp4")` dari `src/cerita/visualFile.tsx`.
 

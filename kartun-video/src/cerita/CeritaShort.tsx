@@ -3,7 +3,6 @@ import { Audio } from "@remotion/media";
 import { loadFont } from "@remotion/fonts";
 import {
   AbsoluteFill,
-  Easing,
   Interactive,
   Sequence,
   interpolate,
@@ -12,8 +11,9 @@ import {
   useVideoConfig,
 } from "remotion";
 import { hitungEpisode, type JadwalAdegan, type Potongan } from "./jadwal";
-import type { Episode, Gerak, Suasana } from "./tipe";
-import { LapisanGaya } from "../gaya/Gaya";
+import type { Episode, Suasana } from "./tipe";
+import { FilterFilm, LapisanGaya, filterFilm } from "../gaya/Gaya";
+import { Kamera } from "./kamera";
 
 // ---------------------------------------------------------------------------
 // Template "CeritaShort" — kemasan hasil bedah video referensi:
@@ -86,36 +86,6 @@ const Caption: React.FC<{ readonly potongan: readonly Potongan[] }> = ({ potonga
 );
 
 // ---------------------------------------------------------------------------
-// Kamera
-// ---------------------------------------------------------------------------
-
-const Kamera: React.FC<{
-  readonly gerak: Gerak;
-  readonly durasi: number;
-  readonly children: React.ReactNode;
-}> = ({ gerak, durasi, children }) => {
-  const frame = useCurrentFrame();
-  const p = interpolate(frame, [0, durasi], [0, 1], {
-    ...clamp,
-    easing: Easing.bezier(0.33, 0, 0.67, 1),
-  });
-  const lerp = (a: number, b: number) => a + (b - a) * p;
-  const t = {
-    dorong: { s: lerp(1.0, 1.13), x: 0, y: 0 },
-    tarik: { s: lerp(1.15, 1.0), x: 0, y: 0 },
-    "geser-kiri": { s: 1.12, x: lerp(45, -45), y: 0 },
-    "geser-kanan": { s: 1.12, x: lerp(-45, 45), y: 0 },
-    naik: { s: 1.12, x: 0, y: lerp(60, -60) },
-    diam: { s: lerp(1.03, 1.05), x: 0, y: 0 },
-  }[gerak];
-  return (
-    <AbsoluteFill style={{ scale: String(t.s), translate: `${t.x}px ${t.y}px` }}>
-      {children}
-    </AbsoluteFill>
-  );
-};
-
-// ---------------------------------------------------------------------------
 // Efek: warna suasana, vignette, grain
 // ---------------------------------------------------------------------------
 
@@ -154,13 +124,32 @@ const SatuAdegan: React.FC<{ readonly j: JadwalAdegan }> = ({ j }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const { adegan: a } = j;
-  const Visual = a.visual;
+  // Daftar shot: shot pertama = pengaturan adegan, sisanya dari a.shot
+  const awal = [
+    { dari: 0, gerak: a.gerak ?? ("dorong" as const), fokus: a.fokus, visual: a.visual },
+    ...(a.shot ?? []).map((s) => ({
+      dari: Math.max(1, j.kataFrame[s.kata] - 2),
+      gerak: s.gerak ?? ("dorong" as const),
+      fokus: s.fokus ?? a.fokus,
+      visual: s.visual ?? a.visual,
+    })),
+  ];
+  const shots = awal.map((s, i) => ({ ...s, durasi: (i < awal.length - 1 ? awal[i + 1].dari : j.durasi) - s.dari }));
   const pudar = a.transisi === "pudar" ? interpolate(frame, [0, 6], [1, 0], clamp) : 0;
   return (
     <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "black" }}>
-      <Kamera gerak={a.gerak ?? "dorong"} durasi={j.durasi}>
-        <Visual kataFrame={j.kataFrame} durasi={j.durasi} />
-      </Kamera>
+      <AbsoluteFill style={{ filter: a.gaya ? filterFilm(a.gaya) : undefined }}>
+        {shots.map((sh, i) => {
+          const V = sh.visual;
+          return (
+            <Sequence key={i} name={`Shot ${i + 1}`} from={sh.dari} durationInFrames={sh.durasi}>
+              <Kamera gerak={sh.gerak} durasi={sh.durasi} fokus={sh.fokus}>
+                <V kataFrame={j.kataFrame.map((k) => k - sh.dari)} durasi={sh.durasi} />
+              </Kamera>
+            </Sequence>
+          );
+        })}
+      </AbsoluteFill>
       {a.gaya ? <LapisanGaya suasana={a.gaya} /> : <Efek suasana={a.suasana ?? "netral"} />}
       {a.vo ? (
         <Sequence name="VO" from={Math.round(0.15 * fps)}>
@@ -190,6 +179,7 @@ export const CeritaShort: React.FC<{ readonly episode: Episode }> = ({ episode }
   const volMusik = episode.musik?.volume ?? (adaVO ? 0.22 : 0.85);
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
+      <FilterFilm />
       {jadwal.adegan.map((j) => (
         <Sequence key={j.adegan.id} name={`Adegan: ${j.adegan.id}`} from={j.dari} durationInFrames={j.durasi}>
           <SatuAdegan j={j} />

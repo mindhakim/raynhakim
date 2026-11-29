@@ -46,13 +46,40 @@ kamera yang selalu bergerak pelan.
 
 Aksen: mustard `#CAA33F`, khaki `#B9A469`, biru baja `#5A718A`, krem `#EACCB8`.
 
-## 4. Kamera & gerak
+## 4. Kamera & gerak (hasil ukur, bukan perkiraan)
 
-- **Satu shot ± 3 detik**, potong di akhir kalimat narasi.
-- **Kamera tidak pernah diam**: dorong pelan ke wajah, geser menyamping, naik (crane), atau sudut rendah untuk tokoh heroik.
-- Selang-seling **shot lebar** (tempat) → **close-up wajah** (emosi) → **detail** (tangan, benda).
-- Gerak karakter kecil dan pelan: napas, kedip, kepala menoleh, rambut tertiup. Bukan gerak kartun yang heboh.
-- Elemen hidup: debu melayang, gelembung, asap, air menetes.
+Diukur frame demi frame dari referensi (pelacakan titik + parallax).
+
+- **Shot pendek**: ganti sudut tiap ±1,5–3 detik, bisa di tengah kalimat
+  (wide → close-up → detail), bukan satu shot per kalimat.
+- **Hampir semua shot dolly**: 39 shot maju, 31 mundur, hanya 2 yang diam.
+  Biasanya zoom +20–60% per shot. Shot dramatis sampai 2–3× dalam ±5 detik
+  (contoh: grup penyelam → wajah Hoover).
+- **Momentum**: shot mulai dengan kamera sudah bergerak lalu melambat (ease-out).
+  Shot transisi justru makin cepat (ease-in) lalu langsung dipotong.
+- **3D, bukan zoom datar**: ada **parallax** (latar depan bergerak lebih jauh
+  dari latar belakang), **depth of field** (latar kabur saat close-up), dan
+  **motion blur** saat gerak cepat.
+- **Transisi "terbang"**: kamera meluncur menembus ruang (air → lorong tambang →
+  keluar ke cahaya), seakan satu gerakan kamera yang panjang.
+- **Roll kecil**: kamera sedikit miring dan bergoyang organik (±1–2°).
+- Gerak karakter kecil: napas, kedip, menoleh, bicara. Elemen hidup: debu,
+  gelembung, hujan, cipratan air.
+
+## 4b. Tone & grading (hasil ukur, per suasana)
+
+Tone berubah mengikuti suasana. Ini angka targetnya (L = terang 0–100):
+
+| Suasana | Hitam (p1) | Tengah (p50) | Sorotan (p99) | Saturasi | Vignette (sudut/tengah) |
+|---|---|---|---|---|---|
+| Siang | 14 | 75 | 84 | 0,36 | 0,97 (nyaris tanpa) |
+| Hangat/senja | 11 | 42 | 89 | 0,32 | 0,65 |
+| Bawah air/gelap | 2 | 20 | 58 | 0,58 | 0,74 |
+
+Ciri yang sama di semua suasana:
+- **Sorotan tidak pernah putih penuh** (tertahan di sekitar 85–90%) dan bernada hangat-pink (RGB ±218,201,197).
+- **Bayangan bernada navy**, bukan hitam netral (RGB ±32,36,48).
+- **Bloom**: area terang memendar lembut.
 
 ## 5. Pakai di Remotion (kit `src/gaya/`)
 
@@ -67,10 +94,17 @@ Aksen: mustard `#CAA33F`, khaki `#B9A469`, biru baja `#5A718A`, krem `#EACCB8`.
 | `SuarMatahari` | Matahari menyilaukan + kilau lensa |
 | `CahayaTepi` | Cahaya pinggir di sekeliling karakter |
 | `Kabut` | Kabut di cakrawala |
-| `LapisanGaya` | Lapisan akhir: celup warna suasana, saturasi, kertas, grain, vignette |
+| `FilterFilm`, `filterFilm(suasana)` | Grading per suasana sesuai tabel 4b: kurva warna, saturasi, bloom |
+| `LapisanGaya` | Lapisan akhir: celup warna suasana, kertas, grain, vignette per suasana |
+| `Kamera`, `PRESET` (`src/cerita/kamera.tsx`) | Kamera 2.5D: dolly, geser, crane, terbang, roll organik, motion blur |
+| `Lapis dalam={…} kabur={…}` | Lapisan kedalaman untuk parallax + depth of field (0 = langit jauh, 1 = subjek, >1 = latar depan) |
+| `Latar` | Latar gradasi yang lebih besar dari frame, untuk lapisan jauh |
 
 Di template CeritaShort cukup isi `gaya: "senja"` (atau `siang`, `malam`,
-`bawahTanah`, `bawahAir`) di tiap adegan. Contoh lengkap: `src/cerita/episode/PakDarmo.tsx`
+`bawahTanah`, `bawahAir`) di tiap adegan. Gerak kamera: preset (`"dorong"`,
+`"dorong-kuat"`, `"tarik"`, `"geser-kiri/kanan"`, `"naik"`, `"turun"`,
+`"terbang"`, `"diam"`) atau buat sendiri `{ dari, ke, kurva }`. Pecah adegan
+jadi beberapa shot dengan `shot: [{ kata: 4, gerak: …, fokus: [x, y] }]`. Contoh lengkap: `src/cerita/episode/PakDarmo.tsx`
 (composition `GayaPakDarmo`).
 
 **Batasan jujur:** gambar dari kode akan selalu lebih sederhana daripada ilustrasi
@@ -116,14 +150,16 @@ extreme close-up portrait of an old fisherman with a black beard full of white s
 underwater view, a heavy fishing net hanging from a rope with a small wooden chest glowing gold inside, teal water, light shafts from the surface, bubbles and dark fish silhouettes, [BLOK GAYA]
 ```
 
-### 6d. Prompt gerak (image-to-video, klip 5 detik)
+### 6d. Prompt gerak (image-to-video, klip 3–5 detik)
 
 ```
-slow cinematic push-in, subtle breathing and blinking, hair and clothes moving gently in the wind, dust particles floating in the light, no camera shake, keep the flat illustrated style and ink outlines
+cinematic dolly-in toward the subject with parallax between foreground and background, camera already moving at the start and easing to a stop, shallow depth of field, subtle breathing and blinking, dust particles in the light, slight organic camera roll, keep the flat illustrated style and ink outlines
 ```
 
-Variasi gerak kamera: `slow pan right` · `slow crane up` · `slow pull-back reveal` ·
-`low-angle slow tilt up`. Satu klip satu gerak saja.
+Variasi (satu klip satu gerak): `fast dolly-in from wide shot to close-up of the face` ·
+`fly-through camera move through [tempat] into bright light, motion blur` ·
+`crane up revealing the landscape` · `low-angle tilt up on the hero, sun flare behind` ·
+`pull-back reveal`. Gerak harus terasa jelas; "slow subtle" membuat hasilnya terlalu diam.
 
 ### 6e. Prompt negatif (kalau alatnya punya kolom ini)
 

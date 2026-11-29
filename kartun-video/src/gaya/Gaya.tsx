@@ -196,6 +196,60 @@ export const Kabut: React.FC<{ readonly cakrawala: number; readonly warna?: stri
 );
 
 /**
+ * Grading "film" per suasana, dikalibrasi dari pengukuran referensi:
+ * - siang: terang (tengah ±75), hitam agak terangkat, saturasi rendah, nyaris tanpa vignette
+ * - bawah air / gelap: tengah ±20, hitam pekat, saturasi tinggi, vignette
+ * Semua: bloom di area terang, sorotan tertahan (tidak putih penuh) & hangat,
+ * bayangan bernada navy. Pasang <FilterFilm /> sekali, lalu
+ * style={{ filter: filterFilm("senja") }} di wadah gambar (bukan di caption).
+ */
+type Grade = { readonly r: string; readonly g: string; readonly b: string; readonly sat: number; readonly bloom: number };
+
+// Kurva: nilai output untuk input 0, .25, .5, .75, 1
+export const GRADE: Record<NamaSuasana, Grade> = {
+  siang: { r: "0.06 0.31 0.6 0.79 0.88", g: "0.06 0.3 0.58 0.77 0.86", b: "0.08 0.32 0.58 0.76 0.85", sat: 1.3, bloom: 0.3 },
+  senja: { r: "0.01 0.13 0.34 0.66 0.92", g: "0.01 0.11 0.3 0.6 0.87", b: "0.03 0.13 0.3 0.56 0.83", sat: 1.45, bloom: 0.45 },
+  malam: { r: "0 0.08 0.26 0.5 0.75", g: "0.005 0.09 0.27 0.5 0.74", b: "0.02 0.13 0.32 0.54 0.76", sat: 1.15, bloom: 0.5 },
+  bawahTanah: { r: "0 0.08 0.26 0.5 0.76", g: "0.005 0.08 0.25 0.48 0.72", b: "0.02 0.12 0.3 0.5 0.72", sat: 1.15, bloom: 0.55 },
+  bawahAir: { r: "0 0.07 0.26 0.56 0.86", g: "0 0.08 0.27 0.57 0.86", b: "0.01 0.09 0.28 0.57 0.85", sat: 0.85, bloom: 0.5 },
+};
+
+export const filterFilm = (s: NamaSuasana) => `url(#grade-${s})`;
+
+export const FilterFilm: React.FC = () => (
+  <svg width={0} height={0} style={{ position: "absolute" }}>
+    {(Object.keys(GRADE) as NamaSuasana[]).map((nama) => {
+      const g = GRADE[nama];
+      return (
+        <filter key={nama} id={`grade-${nama}`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          {/* Bloom: ambil area terang, kaburkan, tumpuk dengan mode screen */}
+          <feComponentTransfer in="SourceGraphic" result="terang">
+            <feFuncR type="table" tableValues="0 0 0 0 0 0.05 0.35 0.75 1" />
+            <feFuncG type="table" tableValues="0 0 0 0 0 0.05 0.3 0.65 0.95" />
+            <feFuncB type="table" tableValues="0 0 0 0 0 0.04 0.25 0.55 0.85" />
+          </feComponentTransfer>
+          <feGaussianBlur in="terang" stdDeviation={24} result="pendar" />
+          <feComponentTransfer in="pendar" result="pendar2">
+            <feFuncR type="linear" slope={g.bloom} />
+            <feFuncG type="linear" slope={g.bloom} />
+            <feFuncB type="linear" slope={g.bloom} />
+          </feComponentTransfer>
+          <feBlend in="SourceGraphic" in2="pendar2" mode="screen" result="berpendar" />
+          <feColorMatrix in="berpendar" type="saturate" values={String(g.sat)} result="sat" />
+          <feComponentTransfer in="sat">
+            <feFuncR type="table" tableValues={g.r} />
+            <feFuncG type="table" tableValues={g.g} />
+            <feFuncB type="table" tableValues={g.b} />
+          </feComponentTransfer>
+        </filter>
+      );
+    })}
+  </svg>
+);
+
+const VIGNETTE: Record<NamaSuasana, number> = { siang: 0.04, senja: 0.18, malam: 0.3, bawahTanah: 0.32, bawahAir: 0.28 };
+
+/**
  * Lapisan akhir gaya: celup warna suasana + bloom lembut + tekstur kertas +
  * grain + vignette. Taruh paling atas di adegan (di bawah caption).
  */
@@ -205,15 +259,7 @@ export const LapisanGaya: React.FC<{ readonly suasana: NamaSuasana }> = ({ suasa
   const seed = frame % 6;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {/* Warna referensi pekat & kontras: naikkan saturasi lapisan di bawahnya */}
-      <AbsoluteFill style={{ backdropFilter: "saturate(1.25) contrast(1.08)" }} />
       <AbsoluteFill style={{ background: s.celup, mixBlendMode: s.celupMode, opacity: s.celupKuat }} />
-      <AbsoluteFill
-        style={{
-          background: `radial-gradient(ellipse at 50% 25%, ${s.cahaya}30 0%, rgba(0,0,0,0) 55%)`,
-          mixBlendMode: "screen",
-        }}
-      />
       <svg width="100%" height="100%" style={{ position: "absolute", mixBlendMode: "multiply", opacity: 0.06 }}>
         <filter id="kertas">
           <feTurbulence type="fractalNoise" baseFrequency={0.12} numOctaves={3} seed={7} />
@@ -227,7 +273,7 @@ export const LapisanGaya: React.FC<{ readonly suasana: NamaSuasana }> = ({ suasa
         </filter>
         <rect width="100%" height="100%" filter={`url(#butir-${seed})`} />
       </svg>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%)" }} />
+      <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 50%, rgba(10,14,24,${VIGNETTE[suasana]}) 100%)` }} />
     </AbsoluteFill>
   );
 };
