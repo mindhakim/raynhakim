@@ -66,19 +66,23 @@ yang sudah tayang), catat di sini lalu commit dan push.
 - **Open collab (CTA standar):** brand (integrasi natural, bukan iklan
   tempel), coffee shop (lokasi syuting), dan calon narasumber.
   Kontak: DM @tuatuatau (Instagram & Threads) atau @raynhakim.
-- **Portofolio:** carousel LinkedIn 11 slide (PDF 1080×1350) ada di
+- **Portofolio:** carousel LinkedIn 12 slide (PDF 1080×1350) ada di
   `portofolio/linkedin-tuatuatau/` (`carousel.html`, render dengan
   `NODE_PATH=$(npm root -g) node render.js`, caption di `caption-linkedin.txt`).
 - **Selera visual & tulisan pemilik (terbaru, wajib diikuti):** jangan
   "AI slop" dan jangan terlalu biasa. Tanpa emoji, tanpa kartu abu-abu
-  membulat/badge/pill. Gaya yang disetujui: kertas krem bertekstur bintik
-  (`img/grain.png`), gradasi lembut warna logo (pink otak, merah, hijau),
-  titik halftone di pojok, foto episode ditempel seperti polaroid dengan
-  selotip, maskot otak muncul di banyak slide (kadang dengan balon kata), teks
-  penting bergaya logo (merah, garis putih, bayangan hijau). Judul sans tebal
-  (Inter Display Black), isi serif (Source Serif, file di
+  membulat/badge/pill. Gaya yang disetujui: **two tone merah logo (#e2312e) +
+  krem kertas (#f7f1e5)**, dipakai bergantian per slide dan dibalik (blok
+  merah di slide krem, sorotan krem di slide merah); hijau hanya dari logo dan
+  maskot. Tekstur bintik kertas (`img/grain.png`), gradasi lembut dalam warna
+  yang sama, titik halftone di pojok, foto episode seperti polaroid dengan
+  selotip, maskot otak di banyak slide (kadang dengan balon kata). **Angka
+  selalu divisualkan** (diagram batang, perbandingan lingkaran, kotak
+  kalender, rumus 1-1-1 dengan ikon garis sederhana). Judul sans tebal (Inter
+  Display Black), isi serif (Source Serif, file di
   `portofolio/linkedin-tuatuatau/fonts/`). Tulisan personal tapi tetap
-  profesional; bagian peran/kredensial pakai bahasa profesional.
+  profesional; bagian peran/kredensial pakai bahasa profesional. Caption
+  LinkedIn singkat saja, detail biar di carousel.
 - **Aset maskot:** `brand/tuatuatau-maskot.png` (polos) dan
   `brand/tuatuatau-maskot-stiker.png` (bergaris putih-hijau), dipotong dari logo.
 - **Cara Claude membantu:** ide topik dan pertanyaan, judul thumbnail, caption
