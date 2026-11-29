@@ -77,8 +77,9 @@ yang sudah tayang), catat di sini lalu commit dan push.
   maskot. Tekstur bintik kertas (`img/grain.png`), gradasi lembut dalam warna
   yang sama, titik halftone di pojok, foto episode seperti polaroid dengan
   selotip, maskot otak di banyak slide (kadang dengan balon kata). **Angka
-  selalu divisualkan** (diagram batang, perbandingan lingkaran, kotak
-  kalender, rumus 1-1-1 dengan ikon garis sederhana). Judul sans tebal (Inter
+  selalu divisualkan** (diagram batang, perbandingan lingkaran, rumus
+  1-1-1 dengan ikon garis sederhana; grafik kotak kalender dianggap nggak
+  penting oleh pemilik, jangan dipakai). Judul sans tebal (Inter
   Display Black), isi serif (Source Serif, file di
   `portofolio/linkedin-tuatuatau/fonts/`). Tulisan personal tapi tetap
   profesional; bagian peran/kredensial pakai bahasa profesional. Caption
