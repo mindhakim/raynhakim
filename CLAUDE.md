@@ -15,6 +15,52 @@ tidak perlu, dan kirim hasil akhirnya sebagai file MP4 (pakai SendUserFile).
   di area atas (sekitar 220px dari atas), muncul dengan animasi "pop".
 - **Durasi:** short 15–30 detik, kecuali diminta lain.
 
+## Ingatan antar sesi
+
+Claude tidak ingat obrolan sesi sebelumnya; yang terbawa hanya isi file ini.
+Setiap ada keputusan penting dari pemilik (seri baru, konsep, gaya, episode
+yang sudah tayang), catat di sini lalu commit dan push.
+
+## Seri konten
+
+### Tua-Tua Tau! (IP utama pemilik)
+
+- **Konsep:** short video yang menanyakan hal-hal yang diketahui orang tua tapi
+  tidak diketahui generasi muda. Tagline: **"Makin tua makin tau!"** 🧠👴👩
+- **Akun:** Instagram & Threads `@tuatuatau` (nama tampilan "Tua-Tua Tau!").
+  Hosted & produced by `@raynhakim` (pemilik repo ini).
+- **Format:** video asli (bukan kartun). Wawancara santai di lokasi (banyak di
+  kampus UI / FIB UI): host muda memegang mikrofon, bertanya ke narasumber
+  yang lebih tua (dosen, alumni, aktor). Vertikal 9:16.
+- **Tampilan:**
+  - Logo "TUA-TUA TAU!!" (huruf hijau bergaris merah, ikon otak + kakek) di
+    pojok kiri atas.
+  - Judul thumbnail berupa pertanyaan/fakta mengejutkan, huruf putih tebal besar
+    dengan outline gelap, biasanya diakhiri "!" atau "?!".
+  - Lower third nama narasumber: nama + gelar dalam teks hijau, jabatan di
+    bawahnya dalam teks putih kecil.
+  - Subtitle per kata terbakar di video (bawah layar).
+- **Episode yang sudah tayang** (urut terbaru dulu, angka tayangan per 29 Nov 2026):
+
+  | Judul | Narasumber | Tayangan |
+  |---|---|---|
+  | Bung Karno Seorang Sastrawan?! | Dr. Daniel H. Jacob, M.Hum. (Dosen Sastra Indonesia FIB UI) | 9,2 rb |
+  | Aktor Dilarang Becermin! | Putra Anas Prambudi (Aktor, Pemeran Utama Pria Terbaik Festival Teater Jakarta Selatan 2026) | 5,8 rb |
+  | Sebuah Pantangan Menanam Pohon! | Dr. Syahrial, S.S., M.Hum. (Dosen Tradisi Lisan FIB UI) | 192 rb |
+  | (judul belum dicatat) | Alfian Siagian (Alumnus UI) | 418 rb |
+  | (judul belum dicatat) | (belum dicatat), syuting malam | 6,6 rb |
+
+- **Yang paling ramai:** episode Alfian Siagian dan pantangan menanam pohon.
+  Topik tradisi, pantangan, dan cerita yang jarang diketahui anak muda
+  cenderung paling kuat.
+- **Belum diketahui (tanyakan ke pemilik kalau perlu):** durasi rata-rata,
+  kalimat pembuka/penutup khas, font dan kode warna persis logo, file logo,
+  musik latar.
+- **Cara Claude membantu:** ide topik dan pertanyaan, judul thumbnail, caption
+  dan hashtag, naskah pembuka, serta grafis (logo, judul, lower third,
+  subtitle) di Remotion kalau pemilik mengunggah footage. Default kartun dan
+  suara ElevenLabs di bawah **tidak** dipakai untuk seri ini kecuali diminta.
+
 ## Brand guide
 
 > Belum diisi. Kalau pemilik memberikan brand guide (warna, font, logo, gaya
