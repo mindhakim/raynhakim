@@ -69,12 +69,18 @@ yang sudah tayang), catat di sini lalu commit dan push.
 - **Portofolio:** carousel LinkedIn 11 slide (PDF 1080×1350) ada di
   `portofolio/linkedin-tuatuatau/` (`carousel.html`, render dengan
   `NODE_PATH=$(npm root -g) node render.js`, caption di `caption-linkedin.txt`).
-- **Selera visual & tulisan pemilik (wajib diikuti):** simpel, latar putih
-  polos, tanpa gradasi. Jangan "AI slop": tanpa emoji, tanpa kartu abu-abu
-  membulat, tanpa badge bulat/pill, tanpa kotak callout warna-warni. Pakai gaya
-  editorial: judul sans tebal (Inter Display Black), isi serif (Source Serif,
-  file di `portofolio/linkedin-tuatuatau/fonts/`), pemisah garis tipis, aksen
-  merah logo secukupnya. Tulisan santai dan personal, jangan kaku.
+- **Selera visual & tulisan pemilik (terbaru, wajib diikuti):** jangan
+  "AI slop" dan jangan terlalu biasa. Tanpa emoji, tanpa kartu abu-abu
+  membulat/badge/pill. Gaya yang disetujui: kertas krem bertekstur bintik
+  (`img/grain.png`), gradasi lembut warna logo (pink otak, merah, hijau),
+  titik halftone di pojok, foto episode ditempel seperti polaroid dengan
+  selotip, maskot otak muncul di banyak slide (kadang dengan balon kata), teks
+  penting bergaya logo (merah, garis putih, bayangan hijau). Judul sans tebal
+  (Inter Display Black), isi serif (Source Serif, file di
+  `portofolio/linkedin-tuatuatau/fonts/`). Tulisan personal tapi tetap
+  profesional; bagian peran/kredensial pakai bahasa profesional.
+- **Aset maskot:** `brand/tuatuatau-maskot.png` (polos) dan
+  `brand/tuatuatau-maskot-stiker.png` (bergaris putih-hijau), dipotong dari logo.
 - **Cara Claude membantu:** ide topik dan pertanyaan, judul thumbnail, caption
   dan hashtag, naskah pembuka, serta grafis (logo, judul, lower third,
   subtitle) di Remotion kalau pemilik mengunggah footage. Default kartun dan
