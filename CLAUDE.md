@@ -33,8 +33,9 @@ yang sudah tayang), catat di sini lalu commit dan push.
   kampus UI / FIB UI): host muda memegang mikrofon, bertanya ke narasumber
   yang lebih tua (dosen, alumni, aktor). Vertikal 9:16.
 - **Tampilan:**
-  - Logo "TUA-TUA TAU!!" (huruf hijau bergaris merah, ikon otak + kakek) di
-    pojok kiri atas.
+  - Logo "TUA-TUA TAU!!" di pojok kiri atas: huruf merah (#e8302e) bergaris
+    putih dengan bayangan/garis hijau (#00b956), plus maskot otak tua berjenggot
+    putih dan bertopi. File asli (PNG transparan): `brand/tuatuatau-logo.png`.
   - Judul thumbnail berupa pertanyaan/fakta mengejutkan, huruf putih tebal besar
     dengan outline gelap, biasanya diakhiri "!" atau "?!".
   - Lower third nama narasumber: nama + gelar dalam teks hijau, jabatan di
@@ -56,7 +57,13 @@ yang sudah tayang), catat di sini lalu commit dan push.
 - **Belum diketahui (tanyakan ke pemilik kalau perlu):** durasi rata-rata,
   kalimat pembuka/penutup khas, font dan kode warna persis logo, file logo,
   musik latar.
-- **Portofolio:** carousel LinkedIn 9 slide (PDF 1080×1350) ada di
+- **Benang merah cerita (pakai untuk portofolio/pitch):** (1) konten edukasi:
+  Gen Z melihat dunia dari kacamata yang lebih tua, karena orang tua punya
+  wawasan dan pengalaman lebih banyak ("internet kasih informasi, orang tua
+  kasih konteks"); (2) format cerita bikin penonton betah ("nggak minta
+  definisi, minta cerita"); (3) seri dengan identitas dan ciri khas bikin
+  penonton balik lagi. Nada tulisan: personal, orang pertama ("saya").
+- **Portofolio:** carousel LinkedIn 10 slide (PDF 1080×1350) ada di
   `portofolio/linkedin-tuatuatau/` (`carousel.html`, render dengan
   `NODE_PATH=$(npm root -g) node render.js`, caption di `caption-linkedin.txt`).
   Gaya (permintaan pemilik): **visual simpel, latar putih polos, tanpa gradasi**;
