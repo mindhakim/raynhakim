@@ -41,19 +41,19 @@ yang sudah tayang), catat di sini lalu commit dan push.
   - Lower third nama narasumber: nama + gelar dalam teks hijau, jabatan di
     bawahnya dalam teks putih kecil.
   - Subtitle per kata terbakar di video (bawah layar).
-- **Episode yang sudah tayang** (urut terbaru dulu, angka tayangan per 29 Nov 2026):
+- **Episode yang sudah tayang** (urut tayang, angka tayangan per 29 Nov 2026):
 
-  | Judul | Narasumber | Tayangan |
-  |---|---|---|
-  | Bung Karno Seorang Sastrawan?! | Dr. Daniel H. Jacob, M.Hum. (Dosen Sastra Indonesia FIB UI) | 9,2 rb |
-  | Aktor Dilarang Becermin! | Putra Anas Prambudi (Aktor, Pemeran Utama Pria Terbaik Festival Teater Jakarta Selatan 2026) | 5,8 rb |
-  | Sebuah Pantangan Menanam Pohon! | Dr. Syahrial, S.S., M.Hum. (Dosen Tradisi Lisan FIB UI) | 192 rb |
-  | (judul belum dicatat) | Alfian Siagian (Alumnus UI) | 418 rb |
-  | (judul belum dicatat) | (belum dicatat), syuting malam | 6,6 rb |
+  | EP | Judul | Narasumber | Tayangan |
+  |---|---|---|---|
+  | 01 | Apa Penyebab Gedung Miring | (belum dicatat), syuting malam | 6,6 rb |
+  | 02 | Perumahan UI di Ciputat? | Alfian Siagian (Alumnus UI) | 418 rb |
+  | 03 | Sebuah Pantangan Menanam Pohon! | Dr. Syahrial, S.S., M.Hum. (Dosen Tradisi Lisan FIB UI) | 192 rb |
+  | 04 | Aktor Dilarang Becermin! | Putra Anas Prambudi (Aktor, Pemeran Utama Pria Terbaik Festival Teater Jakarta Selatan 2026) | 5,8 rb |
+  | 05 | Bung Karno Seorang Sastrawan?! | Dr. Daniel H. Jacob, M.Hum. (Dosen Sastra Indonesia FIB UI) | 9,2 rb |
 
-- **Yang paling ramai:** episode Alfian Siagian dan pantangan menanam pohon.
-  Topik tradisi, pantangan, dan cerita yang jarang diketahui anak muda
-  cenderung paling kuat.
+- **Yang paling ramai:** EP 02 (Perumahan UI di Ciputat?) dan EP 03 (pantangan
+  menanam pohon), menyumbang lebih dari 95% tayangan. Cerita lokal dan
+  tradisi yang jarang diketahui anak muda cenderung paling kuat.
 - **Belum diketahui (tanyakan ke pemilik kalau perlu):** durasi rata-rata,
   kalimat pembuka/penutup khas, font dan kode warna persis logo, file logo,
   musik latar.
