@@ -21,6 +21,48 @@ tidak perlu, dan kirim hasil akhirnya sebagai file MP4 (pakai SendUserFile).
 > bahasa, tagline, target audiens), tulis ringkasannya di sini dan ikuti untuk
 > semua video berikutnya.
 
+## Proyek berjalan
+
+### Matchu (klien, @inimatchu.id)
+
+- Matchu adalah dating app yang akunnya masih baru. Pemilik direkrut untuk
+  membangun akunnya **end to end**: strategi, host, produksi (dibantu saudara
+  sebagai kameramen), editing, dan posting.
+- Target: **2 video/hari** (14 per minggu), boleh distok. Masa percobaan
+  1 minggu dulu, lanjut kontrak bulanan. Fee sudah disepakati (tidak dicatat
+  di sini karena repo ini publik).
+- Konsep: interview jalanan yang lucu soal cinta, untuk menarik orang follow.
+  Gift kecil untuk narasumber disediakan klien. Rencana: 1 seri andalan
+  (kandidat **Matchu 60 Detik**) + 2 seri pendukung (Seberapa Kenal Pasangan,
+  Red Flag/Green Flag, Chat Gebetan) + sedikit eksperimen. Format pemenang
+  dipilih dari data minggu percobaan.
+- Ciri khas: pembuka yang selalu sama, barang khas host berwarna brand,
+  ritual "kado Matchu", penutup "Masih single? Cari matchu-mu di Matchu".
+- Host berperan sebagai comblang, bukan ikut dijodohkan. Narasumber dihubungi
+  lewat akun resmi Matchu, bukan nomor pribadi.
+- Aturan: jangan wawancara orang di bawah 18 tahun, selalu rekam izin upload,
+  jangan mempermalukan narasumber.
+
+### Tua-Tua Tau (seri milik pemilik, @tuatuatau)
+
+- Konsep: ngobrol santai dengan orang yang lebih tua soal hal yang mereka tahu
+  tapi anak muda tidak tahu. Host & produser: pemilik (@raynhakim). Narasumber
+  sejauh ini: dosen FIB UI (tradisi lisan, sastra), seniman teater, alumni UI.
+- Angka per akhir Nov 2026: 5 episode, 800 followers, ±631 ribu total
+  tayangan, median ±9.200 per episode, 2 episode viral (418 ribu dan 192 ribu),
+  272 ribu tayangan dalam 30 hari.
+- Topik yang paling jalan: pantangan, mitos, cerita yang jarang diketahui.
+- Sponsor: sedang pitching ke UMKM sekitar UI/Kukusan (UMKM lebih cepat
+  membalas daripada brand besar). **Marc Coffee** sudah membalas dan menerima
+  proposal PDF dengan 3 paket per bulan (4 episode): Barter (tag akun dan
+  lokasi), Medium Rp750 ribu (+ mention caption, collab post), Lengkap
+  Rp1,5 juta (+ 4 Story, 1 episode spesial bareng owner soal kopi).
+- Target berikutnya: Kopi Brumbun, Padel Backyard Kukusan, Rukita, brand jamu.
+  Hindari sponsor rokok, judi online, pinjol, dan suplemen dengan klaim
+  berlebihan.
+- Draf DM, email, dan konsep kerja sama ada di
+  `catatan/tuatuatau-pitching.md`.
+
 ## Suara (ElevenLabs)
 
 - Narator default: **Maliq**, voice_id `EIcz16yo4q5hJFhNay0n`
