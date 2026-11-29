@@ -1,4 +1,5 @@
 import type React from "react";
+import type { NamaSuasana } from "../gaya/palet";
 
 /** Gerak kamera pelan di tiap adegan (video referensi tidak pernah diam). */
 export type Gerak = "dorong" | "tarik" | "geser-kiri" | "geser-kanan" | "naik" | "diam";
@@ -40,6 +41,8 @@ export type Adegan = {
   readonly durasi?: number;
   readonly gerak?: Gerak;
   readonly suasana?: Suasana;
+  /** Pakai lapisan "gaya buku cerita" (src/gaya) dengan suasana ini, menggantikan `suasana`. */
+  readonly gaya?: NamaSuasana;
   readonly transisi?: "potong" | "pudar";
   readonly sfx?: readonly Sfx[];
 };

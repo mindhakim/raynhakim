@@ -39,11 +39,26 @@ tidak perlu, dan kirim hasil akhirnya sebagai file MP4 (pakai SendUserFile).
 |---|---|---|
 | Monster hutan | `kartun-video/src/MonsterShort.tsx` (komponen `Monster`, terima prop `pose`: posisi, skala, lengan, mulut, lirikan, senang, aksesoris) | Gempal, berbulu ungu, 3 mata hijau, taring besar, selalu tersenyum, tangan panjang berkuku. Tinggal di hutan dekat gua. |
 | Anak kecil | `kartun-video/src/Character.tsx` | Kartun sederhana: kaos kuning, celana biru, rambut cokelat. |
+| Pak Darmo (nelayan tua) | `kartun-video/src/cerita/episode/PakDarmo.tsx` (komponen `WajahDarmo`) | Gaya buku cerita: kulit pink, hidung segitiga oranye, alis hitam tebal, jenggot hitam bergores putih, topi jerami mustard berlubang, baju biru baja. |
 
 Untuk episode baru dengan karakter yang sama, pakai ulang komponennya. Jangan
 menggambar ulang dari nol supaya bentuknya tetap konsisten. Latar hutan
 (`Jungle`, `ForegroundLeaves`) juga diekspor dari `MonsterShort.tsx`; latar dalam
 gua (`GuaDalam`) ada di `src/cerita/episode/GuaMonster.tsx`.
+
+## Gaya animasi "buku cerita sinematik"
+
+Gaya visual pilihan pemilik (dari video referensi). Panduan lengkap + prompt AI
+siap salin: `kartun-video/GAYA-ANIMASI.md`. Kit kodenya di `kartun-video/src/gaya/`
+(`palet.ts` warna, `Gaya.tsx`: `tinta`, `Arsiran`, `Goresan`, `Bintik`,
+`SinarCahaya`, `SuarMatahari`, `CahayaTepi`, `Kabut`, `LapisanGaya`).
+
+- Untuk video baru yang memakai gaya ini, gambar dengan aturan di panduan:
+  garis tinta tipis `tinta()`, warna datar dari `PALET`, tekstur pakai
+  `Arsiran`/`Goresan`, cahaya sinematik, dan `LapisanGaya` paling atas
+  (di CeritaShort cukup isi `gaya: "senja" | "siang" | "malam" | "bawahTanah" | "bawahAir"`).
+- Gambar/klip dari alat AI bisa langsung jadi adegan: `gambar("adegan/x.png")`
+  atau `klip("adegan/x.mp4")` dari `src/cerita/visualFile.tsx`.
 
 ## Template CeritaShort (gaya video bercerita)
 
@@ -76,6 +91,7 @@ sebagai `<Composition>` di `src/Root.tsx`.
 |---|---|
 | `Kartun` | Demo 12 detik, anak kecil menyapa (16:9) |
 | `MonsterShort` | Monster bakar ayam, 24 detik, dengan voice over (9:16) |
+| `GayaPakDarmo` | Demo gaya buku cerita: Pak Darmo si nelayan, 15 detik, tanpa VO (9:16) |
 | `CeritaGuaMonster` | Demo template CeritaShort: anak di gua monster, 30 detik, tanpa VO (kredit ElevenLabs habis saat dibuat) (9:16) |
 
 ### Render di sesi cloud

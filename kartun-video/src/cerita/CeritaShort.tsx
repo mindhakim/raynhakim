@@ -13,6 +13,7 @@ import {
 } from "remotion";
 import { hitungEpisode, type JadwalAdegan, type Potongan } from "./jadwal";
 import type { Episode, Gerak, Suasana } from "./tipe";
+import { LapisanGaya } from "../gaya/Gaya";
 
 // ---------------------------------------------------------------------------
 // Template "CeritaShort" — kemasan hasil bedah video referensi:
@@ -160,7 +161,7 @@ const SatuAdegan: React.FC<{ readonly j: JadwalAdegan }> = ({ j }) => {
       <Kamera gerak={a.gerak ?? "dorong"} durasi={j.durasi}>
         <Visual kataFrame={j.kataFrame} durasi={j.durasi} />
       </Kamera>
-      <Efek suasana={a.suasana ?? "netral"} />
+      {a.gaya ? <LapisanGaya suasana={a.gaya} /> : <Efek suasana={a.suasana ?? "netral"} />}
       {a.vo ? (
         <Sequence name="VO" from={Math.round(0.15 * fps)}>
           <Audio src={staticFile(a.vo)} />
