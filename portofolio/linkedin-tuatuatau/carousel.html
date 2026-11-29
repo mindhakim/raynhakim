@@ -4,299 +4,284 @@
 <meta charset="utf-8">
 <title>Tua-Tua Tau! Carousel</title>
 <style>
-  /* Gaya: simpel, latar putih polos, tanpa gradasi (permintaan pemilik). */
+  /* Gaya: editorial, latar putih polos, tanpa gradasi, tanpa emoji,
+     tanpa kartu abu-abu. Judul sans tebal, isi serif, pemisah garis tipis. */
+  @font-face { font-family: 'Source Serif'; font-weight: 400; font-style: normal; src: url(fonts/source-serif-4-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Source Serif'; font-weight: 400; font-style: italic; src: url(fonts/source-serif-4-latin-400-italic.woff2) format('woff2'); }
+  @font-face { font-family: 'Source Serif'; font-weight: 600; font-style: normal; src: url(fonts/source-serif-4-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Source Serif'; font-weight: 600; font-style: italic; src: url(fonts/source-serif-4-latin-600-italic.woff2) format('woff2'); }
+
   :root {
     --bg: #ffffff;
-    --panel: #f4f4f5;
-    --line: #e4e4e7;
-    --text: #111113;
-    --muted: #55555e;
-    --red: #e8302e;        /* merah huruf logo */
-    --green: #00b956;      /* hijau garis logo */
-    --green-ink: #0f8a3c;  /* hijau untuk teks kecil di atas putih */
+    --ink: #111111;
+    --body: #3a3a3a;
+    --soft: #8a8a8a;
+    --rule: #111111;
+    --hair: #dcdcdc;
+    --red: #e8302e;   /* merah huruf logo */
   }
   @page { size: 1080px 1350px; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); }
-  body { font-family: 'Inter', sans-serif; color: var(--text); }
+  body { font-family: 'Inter', sans-serif; color: var(--ink); }
 
   .slide {
     width: 1080px; height: 1350px; position: relative; overflow: hidden;
-    padding: 104px 96px 0; background: var(--bg);
+    padding: 72px 90px 0; background: var(--bg);
     page-break-after: always; break-after: page;
   }
-  .logo { display: block; height: auto; }
-
-  .kicker {
-    font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 26px;
-    letter-spacing: 2px; text-transform: uppercase; color: var(--green-ink);
-    margin-bottom: 32px;
+  .top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 22px; font-weight: 700; letter-spacing: .5px;
+    padding-bottom: 18px; border-bottom: 3px solid var(--rule); margin-bottom: 64px;
   }
+  .top span:last-child { font-weight: 500; color: var(--soft); }
+  .bottom {
+    position: absolute; left: 90px; right: 90px; bottom: 56px;
+    display: flex; justify-content: space-between; font-size: 22px; color: var(--soft); font-weight: 500;
+  }
+  .bottom b { color: var(--ink); font-weight: 700; }
+
   h1, h2 {
     font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 900;
-    letter-spacing: -2.5px; line-height: 1.04;
+    letter-spacing: -2.6px; line-height: 1.02;
   }
-  h1 { font-size: 80px; }
-  h2 { font-size: 72px; }
-  .hl { color: var(--red); }
-  p.body { font-size: 34px; line-height: 1.45; color: var(--muted); margin-top: 36px; }
-  p.body b { color: var(--text); font-weight: 700; }
+  h1 { font-size: 84px; }
+  h2 { font-size: 74px; }
+  .red { color: var(--red); }
 
-  .callout {
-    margin-top: 44px; background: var(--green); color: var(--text);
-    border-radius: 24px; padding: 34px 38px; font-size: 36px; font-weight: 800; line-height: 1.3;
-  }
-  .callout.dark { background: var(--text); color: #fff; }
+  .body { font-family: 'Source Serif', serif; font-size: 35px; line-height: 1.5; color: var(--body); margin-top: 40px; }
+  .body b { font-weight: 600; color: var(--ink); }
+  .pull { font-family: 'Source Serif', serif; font-style: italic; font-size: 46px; line-height: 1.32; color: var(--ink); margin-top: 56px; }
+  .pull::before { content: ""; display: block; width: 90px; height: 6px; background: var(--red); margin-bottom: 30px; }
 
-  .foot {
-    position: absolute; left: 96px; right: 96px; bottom: 64px;
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 24px; color: var(--muted); font-weight: 600;
-    border-top: 2px solid var(--line); padding-top: 28px;
-  }
-  .foot .swipe { color: var(--text); }
-  .foot .swipe span { color: var(--red); }
+  .shot { display: block; width: 100%; height: auto; border-radius: 6px; }
 
-  .thumb { border-radius: 20px; overflow: hidden; border: 3px solid var(--text); background: var(--text); }
-  .thumb img { display: block; width: 100%; height: auto; }
+  /* lists separated by rules */
+  .rows { margin-top: 48px; border-top: 2px solid var(--rule); }
+  .row { display: grid; grid-template-columns: 90px 1fr; gap: 10px; padding: 26px 0; border-bottom: 1px solid var(--hair); }
+  .row .no { font-family: 'Inter Display'; font-weight: 900; font-size: 40px; color: var(--red); line-height: 1.1; }
+  .row h3 { font-size: 36px; font-weight: 800; letter-spacing: -.5px; line-height: 1.2; }
+  .row p { font-family: 'Source Serif', serif; font-size: 28px; line-height: 1.45; color: var(--body); margin-top: 6px; }
 
   /* 1. cover */
-  .cover .logo { width: 360px; margin: -10px 0 40px -14px; }
-  .fan { position: absolute; left: 0; right: 0; bottom: 150px; height: 440px; }
-  .fan .thumb { position: absolute; width: 280px; }
-  .fan .a { left: 140px; top: 40px; transform: rotate(-7deg); }
-  .fan .b { left: 390px; top: 0; width: 300px; z-index: 2; }
-  .fan .c { left: 660px; top: 40px; transform: rotate(7deg); }
+  .cover .logo { width: 270px; display: block; margin: -16px 0 30px -10px; }
+  .cover .strip { position: absolute; left: 90px; right: 90px; bottom: 130px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 
   /* 3. idea */
-  .formula { margin-top: 56px; display: flex; flex-direction: column; gap: 20px; }
-  .step { display: flex; align-items: center; gap: 30px; background: var(--panel); border-radius: 24px; padding: 28px 34px; }
-  .step .n { flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 900; font-size: 38px; display: grid; place-items: center; font-family: 'Inter Display'; }
-  .step .t { font-size: 34px; font-weight: 700; line-height: 1.3; }
-  .step .t small { display: block; font-size: 27px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+  .big-quote { font-size: 112px; letter-spacing: -4px; line-height: .98; }
+  .formula { margin-top: 56px; border-top: 2px solid var(--rule); }
+  .formula div { font-family: 'Inter Display'; font-weight: 800; font-size: 44px; letter-spacing: -1px; padding: 26px 0; border-bottom: 1px solid var(--hair); }
+  .formula div span { color: var(--soft); font-weight: 600; }
 
-  /* 4. two lenses */
-  .lenses { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .lens { border-radius: 26px; padding: 40px 36px; background: var(--panel); }
-  .lens.old { background: var(--text); color: #fff; }
-  .lens .who { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
-  .lens.old .who { color: var(--green); }
-  .lens h3 { font-family: 'Inter Display'; font-weight: 900; font-size: 46px; letter-spacing: -1px; margin-bottom: 16px; }
-  .lens p { font-size: 27px; line-height: 1.45; color: var(--muted); }
-  .lens.old p { color: #d4d4d8; }
+  /* 4. lenses */
+  .lenses { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--rule); border-bottom: 2px solid var(--rule); }
+  .lens { padding: 34px 40px 38px 0; }
+  .lens + .lens { padding: 34px 0 38px 40px; border-left: 1px solid var(--hair); }
+  .lens .who { font-size: 22px; font-weight: 700; color: var(--soft); letter-spacing: .5px; }
+  .lens h3 { font-family: 'Inter Display'; font-weight: 900; font-size: 56px; letter-spacing: -1.5px; margin: 10px 0 14px; }
+  .lens + .lens h3 { color: var(--red); }
+  .lens p { font-family: 'Source Serif', serif; font-size: 28px; line-height: 1.45; color: var(--body); }
 
   /* 5. story */
-  .stories { margin-top: 50px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-  .story .thumb { width: 100%; }
-  .story .q { margin-top: 16px; font-size: 27px; font-weight: 700; line-height: 1.3; }
-  .story .q span { display: block; font-weight: 500; color: var(--muted); font-size: 23px; margin-top: 4px; }
-  .stories .thumb img { aspect-ratio: 355 / 400; object-fit: cover; object-position: top; }
+  .pair { margin-top: 50px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .pair .shot { aspect-ratio: 355 / 350; object-fit: cover; object-position: top; }
+  .pair .cap { margin-top: 16px; font-size: 28px; font-weight: 800; line-height: 1.25; }
+  .pair .cap span { display: block; font-family: 'Source Serif', serif; font-style: italic; font-weight: 400; font-size: 24px; color: var(--soft); margin-top: 6px; }
 
   /* 6. anatomy */
-  .anatomy { display: flex; align-items: flex-start; gap: 46px; margin-top: 40px; }
-  .anatomy .frame { position: relative; flex: none; width: 340px; }
-  .pin { position: absolute; width: 54px; height: 54px; border-radius: 50%; background: var(--red); color: #fff; font-weight: 900; font-size: 28px; display: grid; place-items: center; border: 4px solid #fff; font-family: 'Inter Display'; z-index: 3; }
-  .notes { display: flex; flex-direction: column; gap: 20px; }
-  .note { display: flex; gap: 20px; }
-  .note .pin { position: static; flex: none; border: none; }
-  .note h3 { font-size: 30px; font-weight: 800; margin-bottom: 6px; }
-  .note p { font-size: 24px; line-height: 1.42; color: var(--muted); }
-
-  /* 7. role */
-  .roles { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .role { background: var(--panel); border-radius: 26px; padding: 40px 36px; min-height: 290px; }
-  .role .ico { font-size: 58px; margin-bottom: 20px; }
-  .role h3 { font-size: 36px; font-weight: 800; margin-bottom: 12px; }
-  .role p { font-size: 28px; line-height: 1.4; color: var(--muted); }
+  .anatomy { display: grid; grid-template-columns: 330px 1fr; gap: 48px; margin-top: 44px; align-items: start; }
+  .anatomy .frame { position: relative; }
+  .mk { position: absolute; width: 46px; height: 46px; background: var(--ink); color: #fff; font-family: 'Inter Display'; font-weight: 900; font-size: 26px; display: grid; place-items: center; }
+  .anatomy .rows { margin-top: 0; }
+  .anatomy .row { grid-template-columns: 56px 1fr; padding: 18px 0; }
+  .anatomy .row .no { font-size: 30px; }
+  .anatomy .row h3 { font-size: 29px; }
+  .anatomy .row p { font-size: 23px; }
+  .closer { margin-top: 40px; font-family: 'Inter Display'; font-weight: 800; font-size: 38px; letter-spacing: -1px; line-height: 1.25; }
 
   /* 8. results */
-  .hero-stat { margin-top: 50px; }
-  .hero-stat .big { font-family: 'Inter Display'; font-weight: 900; font-size: 220px; letter-spacing: -8px; line-height: .9; color: var(--red); }
-  .hero-stat .lbl { font-size: 36px; font-weight: 600; margin-top: 14px; }
-  .stats { margin-top: 50px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .stat { background: var(--panel); border-radius: 24px; padding: 32px 28px; }
-  .stat .v { white-space: nowrap; font-family: 'Inter Display'; font-weight: 900; font-size: 58px; letter-spacing: -2px; }
-  .stat .l { font-size: 24px; color: var(--muted); line-height: 1.35; margin-top: 8px; }
+  .huge { font-family: 'Inter Display'; font-weight: 900; font-size: 250px; letter-spacing: -11px; line-height: .86; color: var(--red); margin-top: 46px; }
+  .huge-lbl { font-family: 'Source Serif', serif; font-size: 34px; color: var(--body); margin-top: 18px; }
+  .nums { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--rule); border-bottom: 2px solid var(--rule); }
+  .nums div { padding: 30px 24px 32px; }
+  .nums div:first-child { padding-left: 0; }
+  .nums div + div { border-left: 1px solid var(--hair); }
+  .nums b { display: block; font-family: 'Inter Display'; font-weight: 900; font-size: 62px; letter-spacing: -2px; white-space: nowrap; }
+  .nums span { display: block; font-family: 'Source Serif', serif; font-size: 25px; line-height: 1.35; color: var(--body); margin-top: 6px; }
 
   /* 9. episodes */
-  .grid { margin-top: 46px; display: grid; grid-template-columns: repeat(3, 260px); justify-content: space-between; gap: 26px 0; }
-  .ep .thumb { border-radius: 18px; }
-  .ep .cap { font-size: 21px; line-height: 1.3; color: var(--muted); margin-top: 12px; }
-  .ep .cap b { color: var(--text); display: block; font-size: 23px; }
-  .ep.more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--panel); border-radius: 18px; aspect-ratio: 355 / 473; text-align: center; padding: 20px; }
-  .ep.more img { width: 190px; }
-  .ep.more div { font-family: 'Inter Display'; font-weight: 900; font-size: 34px; line-height: 1.1; color: var(--muted); }
-  .ep.more div span { color: var(--red); }
+  .eps { margin-top: 44px; display: grid; grid-template-columns: repeat(3, 250px); justify-content: space-between; gap: 30px 0; }
+  .eps .cap { margin-top: 12px; font-size: 22px; font-weight: 800; line-height: 1.25; }
+  .eps .cap span { display: block; font-family: 'Source Serif', serif; font-weight: 400; font-size: 21px; color: var(--soft); margin-top: 2px; }
+  .eps .next { aspect-ratio: 355 / 473; border: 2px dashed var(--hair); border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+  .eps .next img { width: 170px; }
+  .eps .next div { font-family: 'Source Serif', serif; font-style: italic; font-size: 28px; color: var(--soft); }
 
   /* 10. closing */
-  .closing .logo.big { width: 560px; margin: 30px 0 60px -20px; }
+  .closing .logo { width: 560px; display: block; margin: 10px 0 64px -16px; }
+
   /* 11. collab */
-  .collab { margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .cc { background: var(--panel); border-radius: 26px; padding: 32px 32px; }
-  .cc .ico { font-size: 52px; margin-bottom: 14px; }
-  .cc h3 { font-size: 34px; font-weight: 800; margin-bottom: 10px; }
-  .cc p { font-size: 26px; line-height: 1.4; color: var(--muted); }
-  .closing .logo { width: 300px; margin: -6px 0 34px -12px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
-  .chip { font-size: 26px; font-weight: 700; padding: 14px 26px; border-radius: 999px; border: 2px solid var(--text); }
-  .contact { margin-top: 40px; background: var(--panel); border-radius: 26px; padding: 26px 36px; }
-  .contact .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 29px; padding: 12px 0; }
-  .contact .row + .row { border-top: 2px solid var(--line); }
-  .contact .row span:first-child { color: var(--muted); font-weight: 500; }
-  .contact .row span:last-child { font-weight: 800; }
+  .collab .row { grid-template-columns: 300px 1fr; padding: 34px 0; }
+  .collab .row h3 { font-family: 'Inter Display'; font-weight: 900; font-size: 46px; letter-spacing: -1.2px; }
+  .collab .row p { margin-top: 2px; }
+  .contact { margin-top: 56px; }
+  .contact .lbl { font-family: 'Source Serif', serif; font-style: italic; font-size: 30px; color: var(--soft); }
+  .contact .handle { font-family: 'Inter Display'; font-weight: 900; font-size: 64px; letter-spacing: -2px; margin-top: 6px; }
+  .contact .alt { font-family: 'Source Serif', serif; font-size: 28px; color: var(--body); margin-top: 10px; }
+  .contact .alt b { font-weight: 600; color: var(--ink); }
 </style>
 </head>
 <body>
 
 <!-- 1. COVER -->
 <section class="slide cover">
+  <div class="top"><span>Portofolio</span><span>@raynhakim</span></div>
   <img class="logo" src="../../brand/tuatuatau-logo.png" alt="Tua-Tua Tau!">
-  <h1>Saya penasaran sama apa yang orang tua tahu. <span class="hl">Ternyata 630 ribu orang juga.</span></h1>
-  <div class="fan">
-    <div class="thumb a"><img src="img/ep-pantangan.jpg"></div>
-    <div class="thumb b"><img src="img/ep-alfian.jpg"></div>
-    <div class="thumb c"><img src="img/ep-bungkarno.jpg"></div>
+  <h1>Saya penasaran sama apa yang orang tua tahu. <span class="red">Ternyata 630 ribu orang juga.</span></h1>
+  <div class="strip">
+    <img class="shot" src="img/ep-pantangan.jpg">
+    <img class="shot" src="img/ep-alfian.jpg">
+    <img class="shot" src="img/ep-bungkarno.jpg">
   </div>
-  <div class="foot"><span>@raynhakim · Portofolio</span><span class="swipe">Geser <span>→</span></span></div>
+  <div class="bottom"><span>Tua-Tua Tau!</span><b>Geser →</b></div>
 </section>
 
 <!-- 2. ORIGIN -->
 <section class="slide">
-  <div class="kicker">01 · Awal mulanya</div>
-  <h2>Semuanya dimulai dari <span class="hl">obrolan</span>.</h2>
+  <div class="top"><span>Awal mulanya</span><span>02 / 11</span></div>
+  <h2>Semuanya dimulai dari <span class="red">obrolan</span>.</h2>
   <p class="body">Setiap ngobrol dengan orang yang lebih tua, entah dosen, senior, atau orang tua sendiri, saya hampir selalu pulang membawa sesuatu yang nggak saya temukan di internet.</p>
   <p class="body">Bukan sekadar informasi. Tapi <b>cerita, pengalaman, dan cara pandang</b> yang cuma dimiliki orang yang sudah menjalaninya.</p>
-  <div class="callout">Sayang kalau obrolan seperti ini cuma saya yang dengar. Jadi saya mulai merekamnya.</div>
-  <div class="foot"><span>@raynhakim · Tua-Tua Tau!</span><span>02 / 11</span></div>
+  <p class="pull">Sayang kalau obrolan seperti ini cuma saya yang dengar. Jadi saya mulai merekamnya.</p>
+  <div class="bottom"><span>@raynhakim</span><span>Tua-Tua Tau!</span></div>
 </section>
 
 <!-- 3. IDEA -->
 <section class="slide">
-  <div class="kicker">02 · Idenya</div>
-  <h2>“Makin tua<br><span class="hl">makin tau!</span>”</h2>
-  <p class="body">Dari situ lahir <b>Tua-Tua Tau!</b>: seri video pendek tempat saya, sebagai anak muda, bertanya ke orang yang lebih tua tentang hal-hal yang belum diketahui generasi saya.</p>
+  <div class="top"><span>Idenya</span><span>03 / 11</span></div>
+  <h2 class="big-quote">“Makin tua<br><span class="red">makin tau!”</span></h2>
+  <p class="body">Dari situ lahir <b>Tua-Tua Tau!</b>, seri video pendek tempat saya, sebagai anak muda, bertanya ke orang yang lebih tua tentang hal-hal yang belum diketahui generasi saya.</p>
   <div class="formula">
-    <div class="step"><div class="n">1</div><div class="t">Satu pertanyaan<small>yang jawabannya belum tentu kita tahu</small></div></div>
-    <div class="step"><div class="n">2</div><div class="t">Satu narasumber yang lebih tua<small>dosen, alumni, seniman, praktisi</small></div></div>
-    <div class="step"><div class="n">3</div><div class="t">Satu cerita yang bikin “hah, masa sih?”<small>dan bikin penonton bertahan sampai habis</small></div></div>
+    <div>Satu pertanyaan. <span>Satu narasumber.</span></div>
+    <div>Satu cerita yang bikin “hah, masa sih?”</div>
   </div>
-  <div class="foot"><span>@raynhakim · Tua-Tua Tau!</span><span>03 / 11</span></div>
+  <div class="bottom"><span>@raynhakim</span><span>Tua-Tua Tau!</span></div>
 </section>
 
-<!-- 4. WHY: TWO LENSES -->
+<!-- 4. WHY -->
 <section class="slide">
-  <div class="kicker">03 · Kenapa ini menarik</div>
-  <h2>Internet kasih kami informasi. Orang tua kasih kami <span class="hl">konteks</span>.</h2>
+  <div class="top"><span>Kenapa ini menarik</span><span>04 / 11</span></div>
+  <h2>Internet kasih kami informasi. Orang tua kasih kami <span class="red">konteks</span>.</h2>
   <div class="lenses">
-    <div class="lens"><div class="who">Gen Z</div><h3>Serba cepat</h3><p>Bisa cari apa saja dalam hitungan detik, tapi jarang tahu cerita dan alasan di baliknya.</p></div>
-    <div class="lens old"><div class="who">Generasi di atas kami</div><h3>Serba pernah</h3><p>Punya wawasan dan pengalaman puluhan tahun. Pernah mengalami langsung hal yang buat kami cuma ada di buku.</p></div>
+    <div class="lens"><div class="who">Gen Z</div><h3>Serba cepat.</h3><p>Bisa cari apa saja dalam hitungan detik, tapi jarang tahu cerita dan alasan di baliknya.</p></div>
+    <div class="lens"><div class="who">Generasi di atas kami</div><h3>Serba pernah.</h3><p>Punya wawasan dan pengalaman puluhan tahun. Pernah mengalami langsung hal yang buat kami cuma ada di buku.</p></div>
   </div>
   <p class="body">Tua-Tua Tau! adalah <b>konten edukasi</b>. Bedanya, gurunya bukan buku pelajaran, tapi orang yang sudah menjalaninya. Penonton muda diajak melihat dunia <b>dari kacamata yang lebih tua</b>.</p>
-  <div class="foot"><span>@raynhakim · Tua-Tua Tau!</span><span>04 / 11</span></div>
+  <div class="bottom"><span>@raynhakim</span><span>Tua-Tua Tau!</span></div>
 </section>
 
 <!-- 5. STORY -->
 <section class="slide">
-  <div class="kicker">04 · Cerita bikin betah</div>
-  <h2>Saya nggak minta definisi. Saya minta <span class="hl">cerita</span>.</h2>
+  <div class="top"><span>Cerita bikin betah</span><span>05 / 11</span></div>
+  <h2>Saya nggak minta definisi. Saya minta <span class="red">cerita</span>.</h2>
   <p class="body">Fakta gampang dilupakan dan gampang di-skip. Cerita punya rasa penasaran dan ujung yang ditunggu. <b>Itu yang bikin penonton betah sampai detik terakhir.</b></p>
-  <div class="stories">
-    <div class="story"><div class="thumb"><img src="img/ep-aktor.jpg"></div><div class="q">Kenapa aktor dilarang becermin?<span>Cerita dari dunia teater</span></div></div>
-    <div class="story"><div class="thumb"><img src="img/ep-pantangan.jpg"></div><div class="q">Ada pantangan saat menanam pohon?<span>Cerita dari tradisi lisan</span></div></div>
+  <div class="pair">
+    <div><img class="shot" src="img/ep-aktor.jpg"><div class="cap">Kenapa aktor dilarang becermin?<span>Cerita dari dunia teater</span></div></div>
+    <div><img class="shot" src="img/ep-pantangan.jpg"><div class="cap">Ada pantangan saat menanam pohon?<span>Cerita dari tradisi lisan</span></div></div>
   </div>
-  <div class="foot"><span>@raynhakim · Tua-Tua Tau!</span><span>05 / 11</span></div>
+  <div class="bottom"><span>@raynhakim</span><span>Tua-Tua Tau!</span></div>
 </section>
 
-<!-- 6. SERIES & IDENTITY -->
+<!-- 6. SERIES -->
 <section class="slide">
-  <div class="kicker">05 · Serial & ciri khas</div>
-  <h2>Penonton balik lagi karena mereka <span class="hl">kenal acaranya</span>.</h2>
+  <div class="top"><span>Serial & ciri khas</span><span>06 / 11</span></div>
+  <h2>Penonton balik lagi karena mereka <span class="red">kenal acaranya</span>.</h2>
   <div class="anatomy">
     <div class="frame">
-      <div class="thumb"><img src="img/ep-pantangan.jpg"></div>
-      <div class="pin" style="left:-16px; top:16px">1</div>
-      <div class="pin" style="left:290px; top:135px">2</div>
-      <div class="pin" style="left:-16px; top:330px">3</div>
+      <img class="shot" src="img/ep-pantangan.jpg">
+      <div class="mk" style="left:-12px; top:22px">1</div>
+      <div class="mk" style="right:-12px; top:150px">2</div>
+      <div class="mk" style="left:-12px; top:335px">3</div>
     </div>
-    <div class="notes">
-      <div class="note"><div class="pin">1</div><div><h3>Maskot & logo</h3><p>Si otak tua berjenggot hadir di setiap video. Sekali lihat, orang tahu ini Tua-Tua Tau!</p></div></div>
-      <div class="note"><div class="pin">2</div><div><h3>Judul yang khas</h3><p>Selalu satu pertanyaan atau fakta mengejutkan, ditutup “!” atau “?!”.</p></div></div>
-      <div class="note"><div class="pin">3</div><div><h3>Narasumber yang jelas</h3><p>Nama, gelar, dan keahlian selalu di layar. Penonton tahu sedang belajar dari siapa.</p></div></div>
-      <div class="note"><div class="pin" style="background:var(--green)">4</div><div><h3>Satu janji</h3><p>“Makin tua makin tau!” Setiap episode, penonton tahu apa yang akan mereka dapat.</p></div></div>
+    <div class="rows">
+      <div class="row"><div class="no">1</div><div><h3>Maskot & logo</h3><p>Si otak tua berjenggot ada di setiap video. Sekali lihat, orang tahu ini Tua-Tua Tau!</p></div></div>
+      <div class="row"><div class="no">2</div><div><h3>Judul yang khas</h3><p>Selalu satu pertanyaan atau fakta mengejutkan, ditutup “!” atau “?!”.</p></div></div>
+      <div class="row"><div class="no">3</div><div><h3>Narasumber yang jelas</h3><p>Nama, gelar, dan keahlian selalu di layar.</p></div></div>
+      <div class="row"><div class="no">4</div><div><h3>Satu janji</h3><p>“Makin tua makin tau!” Penonton tahu apa yang akan mereka dapat.</p></div></div>
     </div>
   </div>
-  <div class="callout dark" style="margin-top:34px; font-size:30px; padding:28px 34px">Satu video viral itu bonus. Yang saya bangun adalah seri yang bikin orang menunggu episode berikutnya.</div>
-  <div class="foot"><span>@raynhakim · Tua-Tua Tau!</span><span>06 / 11</span></div>
+  <p class="closer">Satu video viral itu bonus. Yang saya bangun adalah <span class="red">seri yang ditunggu</span>.</p>
+  <div class="bottom"><span>@raynhakim</span><span>Tua-Tua Tau!</span></div>
 </section>
 
 <!-- 7. ROLE -->
 <section class="slide">
-  <div class="kicker">06 · Peran saya</div>
-  <h2>Host sekaligus <span class="hl">produser</span>.</h2>
-  <p class="body">Dari ide sampai video tayang, saya pegang sendiri.</p>
-  <div class="roles">
-    <div class="role"><div class="ico">💡</div><h3>Ide & riset</h3><p>Menentukan topik dan mencari narasumber yang punya cerita.</p></div>
-    <div class="role"><div class="ico">🎤</div><h3>Host</h3><p>Memandu obrolan di depan kamera, langsung di lokasi.</p></div>
-    <div class="role"><div class="ico">🎬</div><h3>Produksi</h3><p>Mengemas video: judul, thumbnail, dan identitas visual seri.</p></div>
-    <div class="role"><div class="ico">📈</div><h3>Distribusi</h3><p>Publikasi di Instagram & Threads, lalu membaca performanya.</p></div>
+  <div class="top"><span>Peran saya</span><span>07 / 11</span></div>
+  <h2>Saya yang nanya. Saya juga yang <span class="red">ngurus sisanya</span>.</h2>
+  <div class="rows">
+    <div class="row"><div class="no">01</div><div><h3>Nyari cerita dan orangnya</h3><p>Ngubek-ngubek topik yang bikin penasaran, lalu ngajak orang yang ceritanya pas buat dibagi.</p></div></div>
+    <div class="row"><div class="no">02</div><div><h3>Ngobrol di depan kamera</h3><p>Jadi host, jaga obrolan tetap santai tapi tetap ada isinya.</p></div></div>
+    <div class="row"><div class="no">03</div><div><h3>Ngemas videonya</h3><p>Judul, thumbnail, sampai logo dan tampilan serinya.</p></div></div>
+    <div class="row"><div class="no">04</div><div><h3>Ngepost dan baca angkanya</h3><p>Lihat episode mana yang jalan, terus belajar dari situ buat episode berikutnya.</p></div></div>
   </div>
-  <div class="foot"><span>@raynhakim · Tua-Tua Tau!</span><span>07 / 11</span></div>
+  <div class="bottom"><span>@raynhakim</span><span>Tua-Tua Tau!</span></div>
 </section>
 
 <!-- 8. RESULTS -->
 <section class="slide">
-  <div class="kicker">07 · Hasilnya</div>
-  <h2>Ternyata bukan cuma saya yang <span class="hl">penasaran</span>.</h2>
-  <div class="hero-stat">
-    <div class="big">630 rb+</div>
-    <div class="lbl">total tayangan dari 5 episode pertama</div>
+  <div class="top"><span>Hasilnya</span><span>08 / 11</span></div>
+  <h2>Ternyata bukan cuma saya yang penasaran.</h2>
+  <div class="huge">630 rb+</div>
+  <div class="huge-lbl">total tayangan dari 5 episode pertama</div>
+  <div class="nums">
+    <div><b>418 rb</b><span>tayangan episode terpopuler</span></div>
+    <div><b>272,6 rb</b><span>tayangan dalam 30 hari terakhir</span></div>
+    <div><b>800</b><span>pengikut akun</span></div>
   </div>
-  <div class="stats">
-    <div class="stat"><div class="v">418 rb</div><div class="l">tayangan episode terpopuler</div></div>
-    <div class="stat"><div class="v">272,6 rb</div><div class="l">tayangan dalam 30 hari terakhir</div></div>
-    <div class="stat"><div class="v">800</div><div class="l">pengikut akun</div></div>
-  </div>
-  <div class="callout">Satu episode menjangkau lebih dari 500× jumlah pengikut akun.</div>
-  <div class="foot"><span>@raynhakim · Tua-Tua Tau!</span><span>08 / 11</span></div>
+  <p class="body">Satu episode menjangkau <b>lebih dari 500 kali</b> jumlah pengikut akunnya.</p>
+  <div class="bottom"><span>@raynhakim</span><span>Tua-Tua Tau!</span></div>
 </section>
 
 <!-- 9. EPISODES -->
 <section class="slide">
-  <div class="kicker">08 · Episodenya</div>
-  <h2>5 episode, <span class="hl">5 narasumber</span>.</h2>
-  <div class="grid">
-    <div class="ep"><div class="thumb"><img src="img/ep-alfian.jpg"></div><div class="cap"><b>Alfian Siagian</b>Alumnus UI</div></div>
-    <div class="ep"><div class="thumb"><img src="img/ep-pantangan.jpg"></div><div class="cap"><b>Dr. Syahrial, M.Hum.</b>Dosen Tradisi Lisan FIB UI</div></div>
-    <div class="ep"><div class="thumb"><img src="img/ep-bungkarno.jpg"></div><div class="cap"><b>Dr. Daniel H. Jacob, M.Hum.</b>Dosen Sastra Indonesia FIB UI</div></div>
-    <div class="ep"><div class="thumb"><img src="img/ep-malam.jpg"></div><div class="cap"><b>Episode malam</b>Wawancara di lokasi</div></div>
-    <div class="ep"><div class="thumb"><img src="img/ep-aktor.jpg"></div><div class="cap"><b>Putra Anas Prambudi</b>Aktor teater</div></div>
-    <div class="ep more"><img src="../../brand/tuatuatau-logo.png" alt=""><div>Episode<br>berikutnya<br><span>segera →</span></div></div>
+  <div class="top"><span>Episodenya</span><span>09 / 11</span></div>
+  <h2>5 episode, <span class="red">5 narasumber</span>.</h2>
+  <div class="eps">
+    <div><img class="shot" src="img/ep-alfian.jpg"><div class="cap">Alfian Siagian<span>Alumnus UI</span></div></div>
+    <div><img class="shot" src="img/ep-pantangan.jpg"><div class="cap">Dr. Syahrial, M.Hum.<span>Dosen Tradisi Lisan FIB UI</span></div></div>
+    <div><img class="shot" src="img/ep-bungkarno.jpg"><div class="cap">Dr. Daniel H. Jacob, M.Hum.<span>Dosen Sastra Indonesia FIB UI</span></div></div>
+    <div><img class="shot" src="img/ep-malam.jpg"><div class="cap">Episode malam<span>Wawancara di lokasi</span></div></div>
+    <div><img class="shot" src="img/ep-aktor.jpg"><div class="cap">Putra Anas Prambudi<span>Aktor teater</span></div></div>
+    <div class="next"><img src="../../brand/tuatuatau-logo.png" alt=""><div>episode berikutnya<br>segera</div></div>
   </div>
-  <div class="foot"><span>@raynhakim · Tua-Tua Tau!</span><span>09 / 11</span></div>
+  <div class="bottom"><span>@raynhakim</span><span>Tua-Tua Tau!</span></div>
 </section>
 
 <!-- 10. CLOSING -->
 <section class="slide closing">
-  <div class="kicker">09 · Benang merahnya</div>
-  <img class="logo big" src="../../brand/tuatuatau-logo.png" alt="Tua-Tua Tau!">
-  <h2>Belajar nggak harus digurui. Cukup <span class="hl">duduk, bertanya, dan mendengarkan</span>.</h2>
+  <div class="top"><span>Benang merahnya</span><span>10 / 11</span></div>
+  <img class="logo" src="../../brand/tuatuatau-logo.png" alt="Tua-Tua Tau!">
+  <h2>Belajar nggak harus digurui. Cukup <span class="red">duduk, bertanya, dan mendengarkan</span>.</h2>
   <p class="body">Selama masih ada cerita dari generasi di atas kita yang belum didengar, <b>Tua-Tua Tau! akan terus jalan.</b></p>
-  <div class="foot"><span>@raynhakim · Tua-Tua Tau!</span><span>10 / 11</span></div>
+  <div class="bottom"><span>@raynhakim</span><span>Tua-Tua Tau!</span></div>
 </section>
 
 <!-- 11. OPEN COLLAB -->
-<section class="slide">
-  <div class="kicker">10 · Open collab</div>
-  <h2>Ayo bikin episode <span class="hl">bareng</span>.</h2>
-  <p class="body">Tua-Tua Tau! terbuka untuk kolaborasi dengan:</p>
-  <div class="collab">
-    <div class="cc"><div class="ico">☕</div><h3>Coffee shop</h3><p>Jadi lokasi syuting. Obrolan santai paling pas di meja kopi.</p></div>
-    <div class="cc"><div class="ico">🏪</div><h3>Usaha & UMKM</h3><p>Cerita di balik usaha yang sudah lama bertahan, dikemas jadi episode.</p></div>
-    <div class="cc"><div class="ico">🤝</div><h3>Brand</h3><p>Hadir secara natural di seri yang sudah ditonton 630 ribu+ kali.</p></div>
-    <div class="cc"><div class="ico">🎤</div><h3>Narasumber</h3><p>Punya ilmu, pengalaman, atau cerita yang belum banyak didengar? Jadi tamu kami.</p></div>
+<section class="slide collab">
+  <div class="top"><span>Open collab</span><span>11 / 11</span></div>
+  <h2>Ayo bikin episode <span class="red">bareng</span>.</h2>
+  <div class="rows">
+    <div class="row"><h3>Brand</h3><p>Hadir secara natural di seri yang sudah ditonton 630 ribu kali lebih, bukan sekadar iklan yang ditempel.</p></div>
+    <div class="row"><h3>Coffee shop</h3><p>Jadi lokasi syuting episode berikutnya. Obrolan santai paling cocok di meja kopi.</p></div>
+    <div class="row"><h3>Narasumber</h3><p>Punya ilmu, pengalaman, atau cerita yang belum banyak didengar? Ayo jadi tamu.</p></div>
   </div>
-  <div class="callout">DM @tuatuatau di Instagram & Threads, atau hubungi saya langsung di @raynhakim.</div>
-  <div class="foot"><span>@raynhakim · Tua-Tua Tau!</span><span>11 / 11</span></div>
+  <div class="contact">
+    <div class="lbl">Kabari lewat DM</div>
+    <div class="handle">@tuatuatau</div>
+    <div class="alt">di Instagram & Threads, atau langsung ke saya di <b>@raynhakim</b></div>
+  </div>
+  <div class="bottom"><span>@raynhakim</span><span>Tua-Tua Tau!</span></div>
 </section>
 
 </body>

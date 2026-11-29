@@ -63,14 +63,18 @@ yang sudah tayang), catat di sini lalu commit dan push.
   kasih konteks"); (2) format cerita bikin penonton betah ("nggak minta
   definisi, minta cerita"); (3) seri dengan identitas dan ciri khas bikin
   penonton balik lagi. Nada tulisan: personal, orang pertama ("saya").
-- **Open collab (CTA standar):** coffee shop (lokasi syuting), usaha & UMKM
-  (cerita usaha jadi episode), brand (integrasi natural), dan calon narasumber.
+- **Open collab (CTA standar):** brand (integrasi natural, bukan iklan
+  tempel), coffee shop (lokasi syuting), dan calon narasumber.
   Kontak: DM @tuatuatau (Instagram & Threads) atau @raynhakim.
 - **Portofolio:** carousel LinkedIn 11 slide (PDF 1080×1350) ada di
   `portofolio/linkedin-tuatuatau/` (`carousel.html`, render dengan
   `NODE_PATH=$(npm root -g) node render.js`, caption di `caption-linkedin.txt`).
-  Gaya (permintaan pemilik): **visual simpel, latar putih polos, tanpa gradasi**;
-  judul hitam tebal, aksen hijau logo.
+- **Selera visual & tulisan pemilik (wajib diikuti):** simpel, latar putih
+  polos, tanpa gradasi. Jangan "AI slop": tanpa emoji, tanpa kartu abu-abu
+  membulat, tanpa badge bulat/pill, tanpa kotak callout warna-warni. Pakai gaya
+  editorial: judul sans tebal (Inter Display Black), isi serif (Source Serif,
+  file di `portofolio/linkedin-tuatuatau/fonts/`), pemisah garis tipis, aksen
+  merah logo secukupnya. Tulisan santai dan personal, jangan kaku.
 - **Cara Claude membantu:** ide topik dan pertanyaan, judul thumbnail, caption
   dan hashtag, naskah pembuka, serta grafis (logo, judul, lower third,
   subtitle) di Remotion kalau pemilik mengunggah footage. Default kartun dan
