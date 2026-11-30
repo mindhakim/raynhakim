@@ -104,8 +104,12 @@ menulis naskah episode cerita.
   `python3 -I scripts/timing_vo.py vo/<episode> src/cerita/episode/<episode>.timing.json`,
   import JSON-nya ke `timing:` di episode. Tanpa VO, caption memakai perkiraan
   165 kata/menit.
-- Musik latar & efek suara buatan kode: `python3 -I scripts/audio_sintetis.py`
-  (`public/musik/latar-misteri.mp3`, `public/sfx/ketuk.mp3`, `public/sfx/dum.mp3`).
+- Musik latar & efek suara buatan kode: `python3 -I scripts/audio_sintetis.py [nama...]`
+  (musik `latar-misteri`, `latar-ceria`; sfx `ketuk`, `dum`, `peluit`, `sorak`, `boing`).
+- Tanpa VO, `tempoBaca` di episode mempercepat caption (1.2 = 20% lebih cepat).
+- Karakter tambahan di `src/cerita/episode/MuVsPrabowo.tsx`: pemain bola (`Pemain`),
+  Pak Prabowo versi kartun (`Prabowo`), kucing Bobby (`Bobby`), kuda, bola, gawang,
+  papan skor, dan latar stadion (`Stadion`). Ekspor kalau mau dipakai ulang.
 - Daftarkan episode di `Root.tsx`: komponen pembungkus kecil +
   `durationInFrames={durasiEpisode(episode, 30)}`.
 
@@ -119,6 +123,7 @@ sebagai `<Composition>` di `src/Root.tsx`.
 | `Kartun` | Demo 12 detik, anak kecil menyapa (16:9) |
 | `MonsterShort` | Monster bakar ayam, 24 detik, dengan voice over (9:16) |
 | `CeritaGuaMonster` | Demo template CeritaShort: anak di gua monster, 30 detik, tanpa VO (kredit ElevenLabs habis saat dibuat) (9:16) |
+| `WhatIfMuPrabowo` | "What If: Bisakah MU menang lawan Prabowo?", 37 detik, tanpa VO, musik ceria (9:16). Naskah: `kartun-video/naskah/what-if-mu-vs-prabowo.md` |
 
 ### Render di sesi cloud
 

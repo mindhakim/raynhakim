@@ -19,12 +19,12 @@ const jedaSetelah = (w: string) =>
   /(\.\.\.|…)$/.test(w) ? 0.45 : /[.!?]$/.test(w) ? 0.35 : /[,;:]$/.test(w) ? 0.18 : 0;
 
 /** Perkiraan waktu tiap kata (~165 kata/menit seperti referensi) kalau belum ada VO. */
-const kiraKata = (kata: string[], mulai: number): Kata[] => {
+const kiraKata = (kata: string[], mulai: number, tempo = 1): Kata[] => {
   let t = mulai;
   return kata.map((w) => {
-    const d = 0.08 + huruf(w) * 0.05;
+    const d = (0.08 + huruf(w) * 0.05) / tempo;
     const k = { w, s: t, e: t + d };
-    t += d + jedaSetelah(w);
+    t += d + jedaSetelah(w) / tempo;
     return k;
   });
 };
@@ -59,7 +59,7 @@ const jadwalSatu = (a: Adegan, ep: Episode, fps: number) => {
       waktu = kira.map((k) => ({ w: k.w, s: MULAI + k0 + k.s * f, e: MULAI + k0 + k.e * f }));
     }
   } else {
-    waktu = kiraKata(kata, MULAI);
+    waktu = kiraKata(kata, MULAI, ep.tempoBaca);
     akhir = waktu[waktu.length - 1].e + JEDA_AKHIR + 0.2;
   }
   if (a.durasi) akhir = a.durasi;
