@@ -3,6 +3,7 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { Character } from "../../Character";
 import { rand } from "../../MonsterShort";
 import type { Episode, VisualProps } from "../tipe";
+import timingVO from "./MuVsPrabowo.timing.json";
 
 // ---------------------------------------------------------------------------
 // Episode "What If: Bisakah MU Menang Lawan Prabowo?"
@@ -685,8 +686,8 @@ const SebelasPemain: React.FC<{
 const A1Hook: React.FC<VisualProps> = ({ kataFrame }) => {
   const f = useCurrentFrame();
   const k = kataFrame;
-  if (f < k[3]) {
-    const tiap = (k[3] - 6 - k[0]) / 11;
+  if (f < k[4]) {
+    const tiap = (k[4] - 6 - k[0]) / 11;
     return (
       <Layar>
         <Stadion heboh={0.4} />
@@ -694,12 +695,12 @@ const A1Hook: React.FC<VisualProps> = ({ kataFrame }) => {
       </Layar>
     );
   }
-  const g = f - k[3];
+  const g = f - k[4];
   const lambai = -150 + Math.sin(g * 0.35) * 25;
   return (
     <Layar>
       <LatarCloseUp />
-      <Prabowo x={540} kakiY={2050} skala={2.4} kanan={g > 8 ? lambai : -16} senyumMata={f >= k[8]} mulut={f >= k[8] ? 0.35 : 0} />
+      <Prabowo x={540} kakiY={2050} skala={2.4} kanan={g > 8 ? lambai : -16} senyumMata={f >= k[9]} mulut={f >= k[9] ? 0.35 : 0} />
     </Layar>
   );
 };
@@ -878,18 +879,18 @@ const A7Melambung: React.FC<VisualProps> = ({ kataFrame }) => {
 const A8Gol: React.FC<VisualProps> = ({ kataFrame }) => {
   const f = useCurrentFrame();
   const k = kataFrame;
-  const t = interpolate(f, [k[1], k[7]], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const t = interpolate(f, [k[1], k[8]], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
   const bx = 190 + t * 760;
   const by = 1250 - Math.sin(t * Math.PI) * 520 - t * 90;
-  const gol = f >= k[7];
-  const getar = gol ? Math.sin((f - k[7]) * 1.4) * 10 * Math.exp(-(f - k[7]) / 12) : 0;
+  const gol = f >= k[8];
+  const getar = gol ? Math.sin((f - k[8]) * 1.4) * 10 * Math.exp(-(f - k[8]) / 12) : 0;
   return (
     <Layar>
       <Stadion garis="lebar" heboh={gol ? 1 : 0.4} />
       {gol ? (
         <PapanSkor
           x={540}
-          y={interpolate(f, [k[7], k[7] + 12], [-150, 560], { ...clamp, easing: Easing.out(Easing.back(1.6)) })}
+          y={interpolate(f, [k[8], k[8] + 12], [-150, 560], { ...clamp, easing: Easing.out(Easing.back(1.6)) })}
           s={0.95}
           skor="0 - 1"
         />
@@ -901,7 +902,7 @@ const A8Gol: React.FC<VisualProps> = ({ kataFrame }) => {
         <PemainMU key={i} x={x} kakiY={1170 + (i % 2) * 40} skala={0.26} nomor={NOMOR[i + 3]} seed={i + 3} joget={f + i * 7} />
       ))}
       <Prabowo x={540} kakiY={1490} skala={0.55} joget={f} />
-      {!gol || f < k[7] + 6 ? <Bola x={bx} y={by} r={34} rot={f * 18} /> : <Bola x={950} y={1195} r={30} />}
+      {!gol || f < k[8] + 6 ? <Bola x={bx} y={by} r={34} rot={f * 18} /> : <Bola x={950} y={1195} r={30} />}
     </Layar>
   );
 };
@@ -913,14 +914,14 @@ const A8Gol: React.FC<VisualProps> = ({ kataFrame }) => {
 const A9WO: React.FC<VisualProps> = ({ kataFrame }) => {
   const f = useCurrentFrame();
   const k = kataFrame;
-  const potong = k[8];
+  const potong = k[9];
   if (f < potong) {
     return (
       <Layar>
         <LatarCloseUp />
         <PemainMU x={250} kakiY={1950} skala={1.55} nomor={10} seed={2} />
         <Prabowo x={830} kakiY={1950} skala={1.5} lirik={-1} />
-        {f >= k[7] ? <Tanya x={540} y={620} s={1.4} /> : null}
+        {f >= k[8] ? <Tanya x={540} y={620} s={1.4} /> : null}
       </Layar>
     );
   }
@@ -934,7 +935,7 @@ const A9WO: React.FC<VisualProps> = ({ kataFrame }) => {
         y={interpolate(g, [0, 10], [-150, 620], { ...clamp, easing: Easing.out(Easing.back(1.6)) })}
         s={0.95}
         skor="3 - 0"
-        cap={pop(f, k[12])}
+        cap={pop(f, k[13])}
       />
       {[260, 540, 820].map((x, i) => (
         <PemainMU
@@ -966,20 +967,23 @@ const A9WO: React.FC<VisualProps> = ({ kataFrame }) => {
 
 export const muVsPrabowo: Episode = {
   judul: "What If: Bisakah MU Menang Lawan Prabowo?",
-  musik: { src: "musik/latar-ceria.mp3", volume: 0.55 },
-  tempoBaca: 1.2,
+  musik: { src: "musik/latar-ceria.mp3", volume: 0.2 },
+  // VO gratis (facebook/mms-tts-ind, lisensi NON-komersial): scripts/vo_gratis.py
+  timing: timingVO,
   adegan: [
     {
       id: "1-hook",
-      naskah: "Sebelas pemain MU. Lawannya cuma satu: Pak Prabowo, 75 tahun.",
+      naskah: "Sebelas pemain Manchester United. Lawannya cuma satu: Pak Prabowo, 75 tahun.",
+      vo: "vo/mu-prabowo/1.mp3",
       visual: A1Hook,
       gerak: "dorong",
       suasana: "dingin",
-      sfx: [{ src: "sfx/dum.mp3", kata: 3, volume: 0.6 }],
+      sfx: [{ src: "sfx/dum.mp3", kata: 4, volume: 0.5 }],
     },
     {
       id: "2-harga",
-      naskah: "Di atas kertas, MU pasti menang. Harga skuadnya belasan triliun rupiah!",
+      naskah: "Di atas kertas, mereka pasti menang. Harga skuadnya belasan triliun rupiah!",
+      vo: "vo/mu-prabowo/2.mp3",
       visual: A2Harga,
       gerak: "geser-kanan",
       suasana: "hangat",
@@ -988,64 +992,71 @@ export const muVsPrabowo: Episode = {
     {
       id: "3-jenderal",
       naskah: "Tapi ingat. Pak Prabowo itu mantan jenderal. Hobinya naik kuda!",
+      vo: "vo/mu-prabowo/3.mp3",
       visual: A3Jenderal,
       gerak: "dorong",
       suasana: "hangat",
     },
     {
       id: "4-joget",
-      naskah: "Peluit bunyi. Prabowo nggak lari... dia joget!",
+      naskah: "Peluit bunyi. Prabowo tidak lari... dia joget!",
+      vo: "vo/mu-prabowo/4.mp3",
       visual: A4Joget,
       gerak: "tarik",
       suasana: "netral",
       sfx: [
-        { src: "sfx/peluit.mp3", kata: 0, volume: 0.6 },
-        { src: "sfx/sorak.mp3", kata: 6, volume: 0.7 },
+        { src: "sfx/peluit.mp3", kata: 0, volume: 0.4 },
+        { src: "sfx/sorak.mp3", kata: 6, volume: 0.45 },
       ],
     },
     {
       id: "5-ikut-joget",
-      naskah: "Bek MU bingung. Satu ikut joget. Lalu dua. Lalu... sebelas.",
+      naskah: "Bek mereka bingung. Satu ikut joget. Lalu dua. Lalu... sebelas.",
+      vo: "vo/mu-prabowo/5.mp3",
       visual: A5IkutJoget,
       gerak: "geser-kiri",
       suasana: "hangat",
-      sfx: [{ src: "sfx/sorak.mp3", kata: 9, volume: 0.6 }],
+      sfx: [{ src: "sfx/sorak.mp3", kata: 9, volume: 0.45 }],
     },
     {
       id: "6-penalti",
-      naskah: "Penalti buat MU! Kipernya? Bobby, kucing Pak Prabowo.",
+      naskah: "Lalu, penalti! Penjaga gawangnya? Bobi, kucing Pak Prabowo.",
+      vo: "vo/mu-prabowo/6.mp3",
       visual: A6Penalti,
       gerak: "dorong",
       suasana: "dingin",
-      sfx: [{ src: "sfx/peluit.mp3", kata: 0, volume: 0.5 }],
+      sfx: [{ src: "sfx/peluit.mp3", kata: 1, volume: 0.4 }],
     },
     {
       id: "7-melambung",
-      naskah: "MU nendang... dan bolanya terbang ke tribun.",
+      naskah: "Tendangan pertama... bolanya terbang ke tribun.",
+      vo: "vo/mu-prabowo/7.mp3",
       visual: A7Melambung,
       gerak: "naik",
       suasana: "dingin",
-      sfx: [{ src: "sfx/boing.mp3", kata: 4, volume: 0.8 }],
+      sfx: [{ src: "sfx/boing.mp3", kata: 3, volume: 0.6 }],
     },
     {
       id: "8-gol",
-      naskah: "Bobby tendang bolanya sekali. Gawang MU kosong. Gol!",
+      naskah: "Bobi tendang bolanya sekali. Gawang mereka kosong. Dan... gol!",
+      vo: "vo/mu-prabowo/8.mp3",
       visual: A8Gol,
       gerak: "tarik",
       suasana: "hangat",
       sfx: [
         { src: "sfx/ketuk.mp3", kata: 1, volume: 0.9 },
-        { src: "sfx/sorak.mp3", kata: 7, volume: 0.9 },
+        { src: "sfx/sorak.mp3", kata: 8, volume: 0.6 },
       ],
     },
     {
       id: "9-wo",
-      naskah: "Jadi, bisa nggak MU menang lawan Prabowo? Bisa... asal Pak Prabowo nggak datang.",
+      naskah: "Jadi, bisa tidak Manchester United menang lawan Prabowo? Bisa... asal Pak Prabowo tidak datang.",
+      vo: "vo/mu-prabowo/9.mp3",
       visual: A9WO,
       gerak: "dorong",
       suasana: "netral",
-      durasi: 6.2,
-      sfx: [{ src: "sfx/peluit.mp3", kata: 8, volume: 0.5 }],
+      durasi: 7.6,
+      sfx: [{ src: "sfx/peluit.mp3", kata: 9, volume: 0.4 }],
     },
   ],
 };

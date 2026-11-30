@@ -24,11 +24,17 @@ Bobby), tanpa topik politik atau kebijakan.
 
 ## Catatan produksi
 
-- Versi ini **tanpa narasi suara**: kredit ElevenLabs habis (tersisa 16
-  karakter, terisi lagi sekitar 23 Desember 2026). Caption memakai perkiraan
-  tempo 165 kata/menit. Begitu kredit terisi, tinggal buat 9 klip VO (suara
-  Maliq) ke `public/vo/mu-prabowo/`, jalankan `scripts/timing_vo.py`, dan isi
-  `vo:` di tiap adegan.
+- **Suara narasi: model gratis `facebook/mms-tts-ind` (Meta)**, dibuat dengan
+  `python3 -I scripts/vo_gratis.py naskah/what-if-mu-vs-prabowo.vo.txt vo/mu-prabowo 1.18`.
+  Lisensinya CC-BY-NC 4.0 = **hanya untuk konten non-komersial**. Kalau video
+  ini mau dipakai untuk konten berbayar/bersponsor, ganti suaranya dengan
+  ElevenLabs atau rekaman sendiri.
+- Model gratis itu selalu salah membaca "MU", jadi narasinya memakai
+  "Manchester United" / "mereka". Teks yang dibacakan ada di
+  `what-if-mu-vs-prabowo.vo.txt`; caption di video mengikuti teks itu.
+- Kalau nanti pakai ElevenLabs (suara Maliq), naskah aslinya dengan "MU" bisa
+  dipakai lagi: buat 9 klip baru ke `public/vo/mu-prabowo/`, lalu jalankan
+  `scripts/timing_vo.py` lagi.
 - Musik `musik/latar-ceria.mp3` dan efek `sfx/peluit.mp3`, `sfx/sorak.mp3`,
   `sfx/boing.mp3` dibuat dengan kode (`scripts/audio_sintetis.py`), jadi aman
   hak cipta.
