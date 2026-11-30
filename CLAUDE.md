@@ -77,7 +77,8 @@ tidak perlu, dan kirim hasil akhirnya sebagai file MP4 (pakai SendUserFile).
 - **Cadangan gratis kalau kredit habis:** `scripts/vo_gratis.py` (model Meta
   `facebook/mms-tts-ind`, jalan di sesi ini tanpa akun; perlu
   `pip install torch transformers scipy`). Suaranya lebih datar, salah membaca
-  singkatan seperti "MU" (tulis sesuai cara baca), dan lisensinya **non-komersial**:
+  singkatan seperti "MU" (tulis sesuai cara baca), mengabaikan tanda baca (skrip
+  menyisipkan jeda sendiri di titik/koma), dan lisensinya **non-komersial**:
   jangan dipakai untuk konten berbayar/bersponsor (Matchu, sponsor Tua-Tua Tau).
   Cara Google Cloud TTS terlalu ribet untuk pemilik (perlu kartu & billing).
 
@@ -133,7 +134,7 @@ sebagai `<Composition>` di `src/Root.tsx`.
 | `Kartun` | Demo 12 detik, anak kecil menyapa (16:9) |
 | `MonsterShort` | Monster bakar ayam, 24 detik, dengan voice over (9:16) |
 | `CeritaGuaMonster` | Demo template CeritaShort: anak di gua monster, 30 detik, tanpa VO (kredit ElevenLabs habis saat dibuat) (9:16) |
-| `WhatIfMuPrabowo` | "What If: Bisakah MU menang lawan Prabowo?", 43 detik, VO gratis (non-komersial), musik ceria (9:16). Naskah: `kartun-video/naskah/what-if-mu-vs-prabowo.md` |
+| `WhatIfMuPrabowo` | "What If: Bisakah MU menang lawan Prabowo?", 50 detik, VO gratis (non-komersial), musik ceria (9:16). Naskah: `kartun-video/naskah/what-if-mu-vs-prabowo.md` |
 
 ### Render di sesi cloud
 

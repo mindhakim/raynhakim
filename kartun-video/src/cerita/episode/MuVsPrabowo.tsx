@@ -1055,7 +1055,7 @@ export const muVsPrabowo: Episode = {
       visual: A9WO,
       gerak: "dorong",
       suasana: "netral",
-      durasi: 7.6,
+      durasi: 8.3,
       sfx: [{ src: "sfx/peluit.mp3", kata: 9, volume: 0.4 }],
     },
   ],
