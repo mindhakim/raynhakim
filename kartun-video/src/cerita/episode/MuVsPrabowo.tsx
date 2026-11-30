@@ -1,21 +1,25 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
+import { Character } from "../../Character";
 import { rand } from "../../MonsterShort";
 import type { Episode, VisualProps } from "../tipe";
 
 // ---------------------------------------------------------------------------
 // Episode "What If: Bisakah MU Menang Lawan Prabowo?"
 // Naskah: naskah/what-if-mu-vs-prabowo.md
-// Satire bola ringan: yang diledek performa MU, Pak Prabowo digambar sebagai
-// karakter kartun yang ramah (peci, kemeja biru muda, joget gemoy, kucing Bobby).
-// Logo klub asli sengaja tidak dipakai.
+//
+// Gaya mengikuti CeritaShort/GuaMonster: karakter kepala bulat bermata besar
+// (pemain MU = komponen Character yang sama dengan anak kecil, beda baju),
+// langit malam ungu-oranye, selang-seling shot lebar dan close-up, tanpa
+// tempelan teks (cuma caption kuning dari template).
+// Satire bola ringan: yang diledek performa MU. Logo klub asli tidak dipakai.
 // ---------------------------------------------------------------------------
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = Easing.bezier(0.45, 0, 0.25, 1);
-const GARIS = "#1E1A18";
+const GARIS = "#2B2B2B";
 const FONT = '"Jost", "Futura", sans-serif';
-const MERAH = "#DA291C";
+const MERAH = "#D93A2B";
 const BIRU_KEMEJA = "#9CCBEA";
 
 const pop = (f: number, mulai: number, lama = 10) =>
@@ -29,306 +33,231 @@ const Layar: React.FC<{ readonly children: React.ReactNode }> = ({ children }) =
   </AbsoluteFill>
 );
 
-// ---------------------------------------------------------------------------
-// Lengan dua ruas (bahu -> siku -> tangan). a = sudut lengan atas (0 = lurus ke
-// bawah, 90 = ke samping, 180 = ke atas), b = tekukan siku.
-// sisi -1 = lengan di kiri layar, 1 = di kanan layar.
-// ---------------------------------------------------------------------------
+/** Tempatkan karakter 420x620 (telapak kaki di y=600) pada titik x, kakiY. */
+const Tempat: React.FC<{
+  readonly x: number;
+  readonly kakiY: number;
+  readonly skala: number;
+  readonly rot?: number;
+  readonly children: React.ReactNode;
+}> = ({ x, kakiY, skala, rot = 0, children }) => (
+  <g transform={`translate(${x} ${kakiY}) rotate(${rot}) scale(${skala}) translate(-210 -600)`}>
+    <ellipse cx={210} cy={598} rx={120} ry={18} fill="rgba(0,0,0,0.25)" />
+    {children}
+  </g>
+);
 
-type Sudut = readonly [number, number];
-
-const Lengan: React.FC<{
-  readonly sx: number;
-  readonly sy: number;
-  readonly sisi: -1 | 1;
-  readonly sudut: Sudut;
-  readonly L1: number;
-  readonly L2: number;
-  readonly tebal: number;
-  readonly warna: string;
-  readonly kulit: string;
-  readonly lengan?: string; // warna lengan baju pendek (opsional)
-  readonly sarung?: string; // warna sarung tangan
-}> = ({ sx, sy, sisi, sudut, L1, L2, tebal, warna, kulit, lengan, sarung }) => {
-  const r1 = (sudut[0] * Math.PI) / 180;
-  const ex = sx + sisi * Math.sin(r1) * L1;
-  const ey = sy + Math.cos(r1) * L1;
-  const r2 = ((sudut[0] + sudut[1]) * Math.PI) / 180;
-  const hx = ex + sisi * Math.sin(r2) * L2;
-  const hy = ey + Math.cos(r2) * L2;
-  const d = `M${sx} ${sy} L${ex} ${ey} L${hx} ${hy}`;
-  const mx = sx + (ex - sx) * 0.55;
-  const my = sy + (ey - sy) * 0.55;
+const Tanya: React.FC<{ readonly x: number; readonly y: number; readonly s?: number; readonly seed?: number }> = ({ x, y, s = 1, seed = 0 }) => {
+  const f = useCurrentFrame();
   return (
-    <g>
-      <path d={d} stroke={GARIS} strokeWidth={tebal + 12} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d={d} stroke={warna} strokeWidth={tebal} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      {lengan ? (
-        <>
-          <path d={`M${sx} ${sy} L${mx} ${my}`} stroke={GARIS} strokeWidth={tebal + 20} strokeLinecap="round" />
-          <path d={`M${sx} ${sy} L${mx} ${my}`} stroke={lengan} strokeWidth={tebal + 8} strokeLinecap="round" />
-        </>
-      ) : null}
-      <circle cx={hx} cy={hy} r={tebal * (sarung ? 0.85 : 0.62)} fill={sarung ?? kulit} stroke={GARIS} strokeWidth={5} />
-    </g>
+    <text
+      x={x}
+      y={y + Math.sin(f * 0.22 + seed) * 8}
+      textAnchor="middle"
+      fontFamily={FONT}
+      fontWeight={800}
+      fontSize={130 * s}
+      fill="#F2C51F"
+      stroke={GARIS}
+      strokeWidth={12 * s}
+      paintOrder="stroke"
+    >
+      ?
+    </text>
   );
 };
 
 // ---------------------------------------------------------------------------
-// Pemain MU (kotak lokal 300 x 560, telapak kaki di tengah bawah)
+// Pemain MU: karakter anak yang sama (Character), baju merah bernomor
 // ---------------------------------------------------------------------------
+
+const KULIT = ["#FFD3A5", "#C68642", "#8D5524", "#F1C27D", "#E0AC69", "#A0662F"];
+const RAMBUT = ["#4E342E", "#1B1B1B", "#2B1B10", "#C89B3C", "#111111"];
 
 type PemainP = {
   readonly x: number;
   readonly kakiY: number;
   readonly skala: number;
-  readonly kiri?: Sudut;
-  readonly kanan?: Sudut;
+  readonly nomor?: number;
+  readonly seed?: number;
+  readonly kanan?: number; // sudut lengan kanan (negatif = ke luar)
+  readonly kiri?: number; // sudut lengan kiri (positif = ke luar)
   readonly kaki?: number;
   readonly mulut?: number;
-  readonly nomor?: number;
+  readonly joget?: number; // frame sejak mulai joget
   readonly bingung?: boolean;
-  /** frame sejak mulai joget; undefined = tidak joget */
-  readonly joget?: number;
-  readonly kulit?: string;
-  readonly rambut?: string;
   readonly lompat?: number;
-  readonly sombong?: boolean;
-  readonly seed?: number;
 };
 
-const KULIT = ["#F1C27D", "#C68642", "#8D5524", "#FFDBAC", "#E0AC69", "#A0662F"];
-const RAMBUT = ["#2B1B10", "#111111", "#4E342E", "#C89B3C", "#1B1B1B"];
-
-const Pemain: React.FC<PemainP> = (p) => {
-  const frame = useCurrentFrame();
+const PemainMU: React.FC<PemainP> = (p) => {
+  const f = useCurrentFrame();
   const seed = p.seed ?? p.nomor ?? 0;
-  const kulit = p.kulit ?? KULIT[seed % KULIT.length];
-  const rambut = p.rambut ?? RAMBUT[seed % RAMBUT.length];
-  const kedip = (frame + seed * 17) % 90 < 4 ? 0.1 : 1;
-  let kiri: Sudut = p.kiri ?? [12, 0];
-  let kanan: Sudut = p.kanan ?? [12, 0];
+  let kanan = p.kanan ?? -18;
+  let kiri = p.kiri ?? 18;
   let kaki = p.kaki ?? 0;
-  let goyang = 0;
+  let rot = 0;
   let naik = p.lompat ?? 0;
+  let mulut = p.mulut ?? 0;
   if (p.joget !== undefined) {
     const s = Math.sin(p.joget * 0.42);
-    kiri = [40 + 28 * s, -110];
-    kanan = [40 - 28 * s, -110];
-    kaki = s * 7;
-    goyang = s * 8;
-    naik += Math.abs(s) * 14;
+    kiri = -40 + 35 * s;
+    kanan = 40 + 35 * s;
+    kaki = s * 8;
+    rot = s * 7;
+    naik += Math.abs(s) * 16;
+    mulut = 0.6;
   }
-  const mulut = p.joget !== undefined ? 0.5 : p.mulut ?? 0;
   return (
-    <g transform={`translate(${p.x} ${p.kakiY}) scale(${p.skala})`}>
-      <ellipse cx={0} cy={-8} rx={85} ry={13} fill="rgba(0,0,0,0.25)" />
-      <g transform={`translate(-150 ${-560 - naik}) rotate(${goyang} 150 560)`}>
-        {/* Kaki */}
-        {[
-          [128, kaki],
-          [172, -kaki],
-        ].map(([hx, r], i) => (
-          <g key={i} transform={`rotate(${r} ${hx} 370)`}>
-            <rect x={hx - 17} y={370} width={34} height={150} rx={15} fill={kulit} stroke={GARIS} strokeWidth={6} />
-            <rect x={hx - 18} y={445} width={36} height={80} rx={10} fill="#151515" stroke={GARIS} strokeWidth={6} />
-            <ellipse cx={hx + (i ? 6 : -6)} cy={532} rx={30} ry={15} fill="#F5F5F5" stroke={GARIS} strokeWidth={6} />
-          </g>
-        ))}
-        {/* Celana */}
-        <path d="M90 318 H210 L216 392 H158 L150 372 L142 392 H84 Z" fill="#FAFAFA" stroke={GARIS} strokeWidth={6} strokeLinejoin="round" />
-        {/* Badan (jersey) */}
-        <rect x={90} y={172} width={120} height={160} rx={34} fill={MERAH} stroke={GARIS} strokeWidth={6} />
-        <path d="M124 176 L150 206 L176 176" stroke="white" strokeWidth={7} fill="none" strokeLinejoin="round" />
-        {p.nomor !== undefined ? (
-          <text x={150} y={290} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={58} fill="white">
-            {p.nomor}
-          </text>
-        ) : null}
-        {/* Leher + kepala */}
-        <rect x={136} y={148} width={28} height={34} fill={kulit} stroke={GARIS} strokeWidth={5} />
-        <circle cx={90} cy={118} r={14} fill={kulit} stroke={GARIS} strokeWidth={5} />
-        <circle cx={210} cy={118} r={14} fill={kulit} stroke={GARIS} strokeWidth={5} />
-        <circle cx={150} cy={112} r={60} fill={kulit} stroke={GARIS} strokeWidth={6} />
-        <path d="M92 104 Q 92 46 150 46 Q 208 46 208 104 Q 190 72 150 74 Q 110 72 92 104 Z" fill={rambut} stroke={GARIS} strokeWidth={5} />
-        {/* Mata + alis */}
-        <ellipse cx={128} cy={116} rx={7} ry={9 * kedip} fill={GARIS} />
-        <ellipse cx={172} cy={116} rx={7} ry={9 * kedip} fill={GARIS} />
-        {p.bingung ? (
-          <>
-            <path d="M114 92 L140 84" stroke={GARIS} strokeWidth={6} strokeLinecap="round" />
-            <path d="M160 96 L186 96" stroke={GARIS} strokeWidth={6} strokeLinecap="round" />
-          </>
-        ) : p.sombong ? (
-          <>
-            <path d="M114 96 L140 102" stroke={GARIS} strokeWidth={6} strokeLinecap="round" />
-            <path d="M160 102 L186 96" stroke={GARIS} strokeWidth={6} strokeLinecap="round" />
-          </>
-        ) : (
-          <>
-            <path d="M116 96 Q 128 90 140 96" stroke={GARIS} strokeWidth={5} fill="none" strokeLinecap="round" />
-            <path d="M160 96 Q 172 90 184 96" stroke={GARIS} strokeWidth={5} fill="none" strokeLinecap="round" />
-          </>
-        )}
-        {/* Mulut */}
-        {p.bingung ? (
-          <path d="M130 150 q 10 -7 20 0 q 10 7 20 0" stroke={GARIS} strokeWidth={5} fill="none" strokeLinecap="round" />
-        ) : mulut > 0 ? (
-          <ellipse cx={150} cy={148} rx={17} ry={6 + mulut * 16} fill="#5A1A1A" stroke={GARIS} strokeWidth={4} />
-        ) : p.sombong ? (
-          <path d="M132 146 Q 158 158 172 140" stroke={GARIS} strokeWidth={5} fill="none" strokeLinecap="round" />
-        ) : (
-          <path d="M130 144 Q 150 162 170 144" stroke={GARIS} strokeWidth={5} fill="none" strokeLinecap="round" />
-        )}
-        {/* Lengan di depan badan */}
-        <Lengan sx={100} sy={194} sisi={-1} sudut={kiri} L1={70} L2={70} tebal={28} warna={kulit} kulit={kulit} lengan={MERAH} />
-        <Lengan sx={200} sy={194} sisi={1} sudut={kanan} L1={70} L2={70} tebal={28} warna={kulit} kulit={kulit} lengan={MERAH} />
-        {p.bingung ? (
-          <text
-            x={150}
-            y={30 + Math.sin(frame * 0.25 + seed) * 6}
-            textAnchor="middle"
-            fontFamily={FONT}
-            fontWeight={800}
-            fontSize={90}
-            fill="#F2C51F"
-            stroke={GARIS}
-            strokeWidth={8}
-            paintOrder="stroke"
-          >
-            ?
-          </text>
-        ) : null}
-      </g>
+    <g transform={`translate(0 ${-naik * p.skala})`}>
+      <Tempat x={p.x} kakiY={p.kakiY} skala={p.skala} rot={rot}>
+        <Character
+          armAngle={kanan}
+          armLeft={kiri}
+          legSwing={kaki}
+          mouthOpen={mulut}
+          blink={(f + seed * 19) % 88 < 4 ? 1 : 0}
+          shirt={MERAH}
+          pants="#F5F5F5"
+          skin={KULIT[seed % KULIT.length]}
+          hair={RAMBUT[seed % RAMBUT.length]}
+          number={p.nomor}
+        />
+        {p.bingung ? <Tanya x={210} y={10} seed={seed} /> : null}
+      </Tempat>
     </g>
   );
 };
 
 // ---------------------------------------------------------------------------
-// Pak Prabowo versi kartun (kotak lokal 340 x 600)
+// Pak Prabowo, digambar dengan proporsi dan gaya yang sama (kotak 420x620)
 // ---------------------------------------------------------------------------
+
+const KULIT_P = "#F2C29B";
 
 type PrabowoP = {
   readonly x: number;
   readonly kakiY: number;
   readonly skala: number;
-  readonly kiri?: Sudut;
-  readonly kanan?: Sudut;
+  readonly kanan?: number;
+  readonly kiri?: number;
   readonly joget?: number;
   readonly hormat?: boolean;
   readonly mulut?: number;
-  readonly mata?: "senyum" | "buka";
-  readonly balik?: boolean;
+  readonly senyumMata?: boolean;
+  readonly lirik?: number; // -1 kiri, 1 kanan
 };
 
-const KULIT_P = "#E8B48C";
-
 const Prabowo: React.FC<PrabowoP> = (p) => {
-  let kiri: Sudut = p.kiri ?? [10, 0];
-  let kanan: Sudut = p.kanan ?? [10, 0];
-  let goyang = 0;
+  const f = useCurrentFrame();
+  let kanan = p.kanan ?? -16;
+  let kiri = p.kiri ?? 16;
+  let rot = 0;
   let naik = 0;
   let kaki = 0;
   let mulut = p.mulut ?? 0;
+  let senyumMata = p.senyumMata ?? false;
   if (p.joget !== undefined) {
-    const s = Math.sin(p.joget * 0.4);
-    kiri = [32 + 22 * s, -118];
-    kanan = [32 - 22 * s, -118];
-    goyang = s * 7;
-    naik = Math.abs(s) * 12;
-    kaki = s * 5;
+    const s = Math.sin(p.joget * 0.38);
+    kiri = -45 + 30 * s;
+    kanan = 45 + 30 * s;
+    rot = s * 6;
+    naik = Math.abs(s) * 14;
+    kaki = s * 6;
     mulut = 0.55;
+    senyumMata = true;
   }
-  if (p.hormat) kanan = [150, 61];
-  const mata = p.mata ?? "senyum";
+  const kedip = !senyumMata && (f + 7) % 96 < 4 ? 0.1 : 1;
+  const lx = (p.lirik ?? 0) * 6;
+  const lenganKanan = (
+    <g transform={`rotate(${p.hormat ? 192 : kanan} 305 310)`}>
+      <rect x={283} y={296} width={46} height={150} rx={23} fill={BIRU_KEMEJA} stroke={GARIS} strokeWidth={6} />
+      <circle cx={306} cy={452} r={28} fill={KULIT_P} stroke={GARIS} strokeWidth={6} />
+    </g>
+  );
   return (
-    <g transform={`translate(${p.x} ${p.kakiY}) scale(${p.balik ? -p.skala : p.skala} ${p.skala})`}>
-      <ellipse cx={0} cy={-8} rx={110} ry={15} fill="rgba(0,0,0,0.25)" />
-      <g transform={`translate(-170 ${-600 - naik}) rotate(${goyang} 170 600)`}>
-        {/* Kaki (celana gelap) */}
-        {[
-          [137, kaki],
-          [203, -kaki],
-        ].map(([hx, r], i) => (
-          <g key={i} transform={`rotate(${r} ${hx} 430)`}>
-            <rect x={hx - 27} y={418} width={54} height={162} rx={18} fill="#2B3445" stroke={GARIS} strokeWidth={6} />
-            <ellipse cx={hx + (i ? 8 : -8)} cy={586} rx={38} ry={16} fill="#121212" stroke={GARIS} strokeWidth={5} />
-          </g>
+    <g transform={`translate(0 ${-naik * p.skala})`}>
+      <Tempat x={p.x} kakiY={p.kakiY} skala={p.skala} rot={rot}>
+        {/* Kaki: celana gelap */}
+        <g transform={`rotate(${kaki} 175 450)`}>
+          <rect x={140} y={430} width={60} height={145} rx={24} fill="#2B3445" stroke={GARIS} strokeWidth={6} />
+          <ellipse cx={164} cy={582} rx={46} ry={20} fill={GARIS} />
+        </g>
+        <g transform={`rotate(${-kaki} 245 450)`}>
+          <rect x={220} y={430} width={60} height={145} rx={24} fill="#2B3445" stroke={GARIS} strokeWidth={6} />
+          <ellipse cx={256} cy={582} rx={46} ry={20} fill={GARIS} />
+        </g>
+        {/* Lengan kiri */}
+        <g transform={`rotate(${kiri} 115 310)`}>
+          <rect x={91} y={296} width={46} height={150} rx={23} fill={BIRU_KEMEJA} stroke={GARIS} strokeWidth={6} />
+          <circle cx={114} cy={452} r={28} fill={KULIT_P} stroke={GARIS} strokeWidth={6} />
+        </g>
+        {/* Badan gempal, kemeja biru muda */}
+        <rect x={96} y={268} width={228} height={205} rx={95} fill={BIRU_KEMEJA} stroke={GARIS} strokeWidth={6} />
+        <path d="M150 300 Q 160 420 200 455" stroke="white" strokeWidth={10} opacity={0.35} fill="none" strokeLinecap="round" />
+        {[318, 358, 398, 438].map((y) => (
+          <circle key={y} cx={210} cy={y} r={7} fill="#EAF5FC" stroke="#5B89A6" strokeWidth={3} />
         ))}
-        {/* Badan: kemeja biru muda */}
-        <path
-          d="M72 235 Q 50 400 100 448 H240 Q 290 400 268 235 Q 245 182 170 182 Q 95 182 72 235 Z"
-          fill={BIRU_KEMEJA}
-          stroke={GARIS}
-          strokeWidth={6}
-        />
-        <rect x={98} y={424} width={144} height={22} rx={6} fill="#20242C" stroke={GARIS} strokeWidth={4} />
-        <rect x={158} y={427} width={24} height={16} rx={3} fill="#D4A82A" />
-        {[232, 282, 332, 382].map((y) => (
-          <circle key={y} cx={170} cy={y} r={5} fill="#EAF5FC" stroke="#5B89A6" strokeWidth={2} />
-        ))}
-        <rect x={196} y={256} width={44} height={40} rx={6} fill="none" stroke="#5B89A6" strokeWidth={4} />
-        {/* Pin bendera merah putih */}
-        <rect x={204} y={236} width={24} height={8} fill="#E53935" stroke={GARIS} strokeWidth={1.5} />
-        <rect x={204} y={244} width={24} height={8} fill="#FFFFFF" stroke={GARIS} strokeWidth={1.5} />
-        {/* Leher + kerah */}
-        <rect x={148} y={160} width={44} height={36} fill={KULIT_P} stroke={GARIS} strokeWidth={5} />
-        <path d="M132 186 L170 224 L152 182 Z" fill="#CFE7F6" stroke={GARIS} strokeWidth={5} strokeLinejoin="round" />
-        <path d="M208 186 L170 224 L188 182 Z" fill="#CFE7F6" stroke={GARIS} strokeWidth={5} strokeLinejoin="round" />
+        <path d="M172 276 L210 316 L196 270 Z" fill="#D8EDF9" stroke={GARIS} strokeWidth={5} strokeLinejoin="round" />
+        <path d="M248 276 L210 316 L224 270 Z" fill="#D8EDF9" stroke={GARIS} strokeWidth={5} strokeLinejoin="round" />
+        {/* Pin merah putih */}
+        <rect x={252} y={318} width={30} height={10} fill="#E53935" stroke={GARIS} strokeWidth={2} />
+        <rect x={252} y={328} width={30} height={10} fill="#FFFFFF" stroke={GARIS} strokeWidth={2} />
+        {p.hormat ? null : lenganKanan}
         {/* Kepala */}
-        <ellipse cx={90} cy={116} rx={15} ry={20} fill={KULIT_P} stroke={GARIS} strokeWidth={5} />
-        <ellipse cx={250} cy={116} rx={15} ry={20} fill={KULIT_P} stroke={GARIS} strokeWidth={5} />
-        <ellipse cx={170} cy={112} rx={82} ry={80} fill={KULIT_P} stroke={GARIS} strokeWidth={6} />
+        <circle cx={80} cy={185} r={26} fill={KULIT_P} stroke={GARIS} strokeWidth={6} />
+        <circle cx={340} cy={185} r={26} fill={KULIT_P} stroke={GARIS} strokeWidth={6} />
+        <circle cx={210} cy={170} r={132} fill={KULIT_P} stroke={GARIS} strokeWidth={6} />
         {/* Rambut putih di samping */}
-        <ellipse cx={99} cy={84} rx={15} ry={22} fill="#EFEFEF" stroke={GARIS} strokeWidth={4} />
-        <ellipse cx={241} cy={84} rx={15} ry={22} fill="#EFEFEF" stroke={GARIS} strokeWidth={4} />
+        <ellipse cx={92} cy={128} rx={22} ry={36} fill="#F1F1F1" stroke={GARIS} strokeWidth={5} />
+        <ellipse cx={328} cy={128} rx={22} ry={36} fill="#F1F1F1" stroke={GARIS} strokeWidth={5} />
         {/* Peci */}
-        <path d="M94 72 L102 14 Q 170 0 238 14 L246 72 Q 170 58 94 72 Z" fill="#141414" stroke="#000" strokeWidth={5} strokeLinejoin="round" />
-        <path d="M112 24 Q 170 13 228 24" stroke="#3B3B3B" strokeWidth={4} fill="none" />
+        <path d="M90 100 L102 18 Q 210 -4 318 18 L330 100 Q 210 80 90 100 Z" fill="#161616" stroke={GARIS} strokeWidth={6} strokeLinejoin="round" />
+        <path d="M118 30 Q 210 14 302 30" stroke="#3C3C3C" strokeWidth={6} fill="none" />
         {/* Alis tebal */}
-        <path d="M118 94 Q 136 82 156 91" stroke="#5E5E5E" strokeWidth={10} fill="none" strokeLinecap="round" />
-        <path d="M184 91 Q 204 82 222 94" stroke="#5E5E5E" strokeWidth={10} fill="none" strokeLinecap="round" />
-        {/* Mata */}
-        {mata === "senyum" ? (
+        <path d="M130 122 Q 162 102 196 116" stroke="#6E6E6E" strokeWidth={15} fill="none" strokeLinecap="round" />
+        <path d="M224 116 Q 258 102 290 122" stroke="#6E6E6E" strokeWidth={15} fill="none" strokeLinecap="round" />
+        {/* Mata (gaya Character) */}
+        {senyumMata ? (
           <>
-            <path d="M124 116 Q 137 104 150 116" stroke={GARIS} strokeWidth={6} fill="none" strokeLinecap="round" />
-            <path d="M190 116 Q 203 104 216 116" stroke={GARIS} strokeWidth={6} fill="none" strokeLinecap="round" />
+            <path d="M143 170 Q 165 146 187 170" stroke={GARIS} strokeWidth={8} fill="none" strokeLinecap="round" />
+            <path d="M233 170 Q 255 146 277 170" stroke={GARIS} strokeWidth={8} fill="none" strokeLinecap="round" />
           </>
         ) : (
-          <>
-            <ellipse cx={137} cy={114} rx={8} ry={10} fill={GARIS} />
-            <ellipse cx={203} cy={114} rx={8} ry={10} fill={GARIS} />
-          </>
+          <g transform={`translate(0 165) scale(1 ${kedip}) translate(0 -165)`}>
+            <ellipse cx={165} cy={165} rx={20} ry={25} fill="white" stroke={GARIS} strokeWidth={5} />
+            <ellipse cx={255} cy={165} rx={20} ry={25} fill="white" stroke={GARIS} strokeWidth={5} />
+            <circle cx={168 + lx} cy={170} r={11} fill={GARIS} />
+            <circle cx={258 + lx} cy={170} r={11} fill={GARIS} />
+            <circle cx={172 + lx} cy={165} r={4} fill="white" />
+            <circle cx={262 + lx} cy={165} r={4} fill="white" />
+          </g>
         )}
-        {/* Pipi + hidung */}
-        <circle cx={116} cy={142} r={15} fill="#F28B82" opacity={0.45} />
-        <circle cx={224} cy={142} r={15} fill="#F28B82" opacity={0.45} />
-        <path d="M163 120 Q 156 140 170 142 Q 184 140 177 120" stroke="#B9835C" strokeWidth={4} fill="none" strokeLinecap="round" />
-        {/* Mulut */}
+        {/* Pipi, hidung, mulut */}
+        <ellipse cx={128} cy={218} rx={24} ry={14} fill="#FF8A80" opacity={0.7} />
+        <ellipse cx={292} cy={218} rx={24} ry={14} fill="#FF8A80" opacity={0.7} />
+        <path d="M200 192 Q 210 206 220 192" stroke="#C08A63" strokeWidth={5} fill="none" strokeLinecap="round" />
         {mulut > 0 ? (
-          <g>
+          <>
             <path
-              d={`M136 156 Q 170 ${172 + mulut * 26} 204 156 Q 170 162 136 156 Z`}
-              fill="#6B1F1F"
+              d={`M168 230 Q 210 ${250 + mulut * 50} 252 230 Z`}
+              fill="#8B1E1E"
               stroke={GARIS}
               strokeWidth={5}
               strokeLinejoin="round"
             />
-            <path d="M144 159 Q 170 164 196 159 L 194 166 Q 170 170 146 166 Z" fill="white" />
-          </g>
+            <ellipse cx={210} cy={240 + mulut * 18} rx={16} ry={6 + mulut * 6} fill="#FF6F91" />
+          </>
         ) : (
-          <path d="M138 156 Q 170 182 202 156" stroke={GARIS} strokeWidth={6} fill="none" strokeLinecap="round" />
+          <path d="M172 232 Q 210 266 248 232" stroke={GARIS} strokeWidth={7} fill="none" strokeLinecap="round" />
         )}
-        {/* Lengan (lengan panjang kemeja) */}
-        <Lengan sx={82} sy={240} sisi={-1} sudut={kiri} L1={82} L2={p.hormat ? 95 : 80} tebal={40} warna={BIRU_KEMEJA} kulit={KULIT_P} />
-        <Lengan sx={258} sy={240} sisi={1} sudut={kanan} L1={82} L2={p.hormat ? 95 : 80} tebal={40} warna={BIRU_KEMEJA} kulit={KULIT_P} />
-      </g>
+        {p.hormat ? lenganKanan : null}
+      </Tempat>
     </g>
   );
 };
 
 // ---------------------------------------------------------------------------
-// Bobby, si kucing (kotak lokal 260 x 260)
+// Bobby, si kucing (kotak lokal 260x260, mata gaya Character)
 // ---------------------------------------------------------------------------
 
 const ORANYE = "#F0A04B";
@@ -343,6 +272,7 @@ const Bobby: React.FC<{
 }> = ({ x, kakiY, skala, siaga, menguap = 0, goyang = 0 }) => {
   const frame = useCurrentFrame();
   const kibas = Math.sin(frame * 0.2) * 10;
+  const kedip = menguap > 0.3 ? 0 : (frame + 31) % 80 < 4 ? 0.1 : 1;
   return (
     <g transform={`translate(${x} ${kakiY}) scale(${skala}) rotate(${goyang}) translate(-130 -260)`}>
       <ellipse cx={130} cy={258} rx={95} ry={12} fill="rgba(0,0,0,0.25)" />
@@ -354,7 +284,6 @@ const Bobby: React.FC<{
       <path d="M150 128 Q 205 140 205 190 Q 180 170 150 175 Z" fill={ORANYE} />
       <ellipse cx={95} cy={252} rx={26} ry={13} fill="white" stroke={GARIS} strokeWidth={5} />
       <ellipse cx={165} cy={252} rx={26} ry={13} fill="white" stroke={GARIS} strokeWidth={5} />
-      {/* Lengan + sarung tangan kiper */}
       {siaga ? (
         <>
           <path d="M80 170 L45 110" stroke={GARIS} strokeWidth={30} strokeLinecap="round" />
@@ -370,30 +299,33 @@ const Bobby: React.FC<{
           <circle cx={160} cy={226} r={22} fill="#43A047" stroke={GARIS} strokeWidth={5} />
         </>
       )}
-      {/* Kepala */}
       <path d="M74 66 L86 8 L124 42 Z" fill={ORANYE} stroke={GARIS} strokeWidth={6} strokeLinejoin="round" />
       <path d="M186 66 L174 8 L136 42 Z" fill={ORANYE} stroke={GARIS} strokeWidth={6} strokeLinejoin="round" />
       <path d="M88 52 L92 24 L110 42 Z" fill="#F7B6C2" />
       <path d="M172 52 L168 24 L150 42 Z" fill="#F7B6C2" />
       <circle cx={130} cy={90} r={62} fill={ORANYE} stroke={GARIS} strokeWidth={6} />
-      <ellipse cx={130} cy={118} rx={40} ry={28} fill="white" />
-      <path d="M112 38 L116 56 M130 34 L130 54 M148 38 L144 56" stroke="#C46F1C" strokeWidth={6} strokeLinecap="round" />
-      {menguap > 0.3 ? (
+      <ellipse cx={130} cy={120} rx={40} ry={26} fill="white" />
+      <path d="M112 36 L116 52 M130 32 L130 50 M148 36 L144 52" stroke="#C46F1C" strokeWidth={6} strokeLinecap="round" />
+      {kedip === 0 ? (
         <>
-          <path d="M98 88 Q 108 96 118 88" stroke={GARIS} strokeWidth={5} fill="none" strokeLinecap="round" />
-          <path d="M142 88 Q 152 96 162 88" stroke={GARIS} strokeWidth={5} fill="none" strokeLinecap="round" />
+          <path d="M96 86 Q 108 96 120 86" stroke={GARIS} strokeWidth={5} fill="none" strokeLinecap="round" />
+          <path d="M140 86 Q 152 96 164 86" stroke={GARIS} strokeWidth={5} fill="none" strokeLinecap="round" />
         </>
       ) : (
-        <>
-          <ellipse cx={108} cy={86} rx={10} ry={13} fill="#9CCC65" stroke={GARIS} strokeWidth={4} />
-          <ellipse cx={152} cy={86} rx={10} ry={13} fill="#9CCC65" stroke={GARIS} strokeWidth={4} />
-          <ellipse cx={108} cy={87} rx={3.5} ry={10} fill={GARIS} />
-          <ellipse cx={152} cy={87} rx={3.5} ry={10} fill={GARIS} />
-        </>
+        <g transform={`translate(0 84) scale(1 ${kedip}) translate(0 -84)`}>
+          <ellipse cx={108} cy={84} rx={14} ry={17} fill="white" stroke={GARIS} strokeWidth={4} />
+          <ellipse cx={152} cy={84} rx={14} ry={17} fill="white" stroke={GARIS} strokeWidth={4} />
+          <circle cx={110} cy={88} r={8} fill={GARIS} />
+          <circle cx={154} cy={88} r={8} fill={GARIS} />
+          <circle cx={113} cy={84} r={3} fill="white" />
+          <circle cx={157} cy={84} r={3} fill="white" />
+        </g>
       )}
+      <ellipse cx={100} cy={106} rx={10} ry={6} fill="#FF8A80" opacity={0.7} />
+      <ellipse cx={160} cy={106} rx={10} ry={6} fill="#FF8A80" opacity={0.7} />
       <path d="M124 104 L136 104 L130 112 Z" fill="#E57373" stroke={GARIS} strokeWidth={3} strokeLinejoin="round" />
       {menguap > 0 ? (
-        <ellipse cx={130} cy={128} rx={12 + menguap * 6} ry={4 + menguap * 16} fill="#8B2E3C" stroke={GARIS} strokeWidth={4} />
+        <ellipse cx={130} cy={128} rx={12 + menguap * 6} ry={4 + menguap * 16} fill="#8B1E1E" stroke={GARIS} strokeWidth={4} />
       ) : (
         <path d="M116 118 Q 123 126 130 116 Q 137 126 144 118" stroke={GARIS} strokeWidth={4} fill="none" strokeLinecap="round" />
       )}
@@ -403,7 +335,7 @@ const Bobby: React.FC<{
 };
 
 // ---------------------------------------------------------------------------
-// Properti: kuda, bola, gawang, papan skor, label
+// Properti: kuda, bola, gawang, papan skor, bintang, not musik, koin
 // ---------------------------------------------------------------------------
 
 const Kuda: React.FC<{ readonly x: number; readonly kakiY: number; readonly skala: number; readonly angguk: number }> = ({
@@ -411,37 +343,38 @@ const Kuda: React.FC<{ readonly x: number; readonly kakiY: number; readonly skal
   kakiY,
   skala,
   angguk,
-}) => (
-  <g transform={`translate(${x} ${kakiY}) scale(${skala}) translate(-260 -400)`}>
-    <ellipse cx={250} cy={398} rx={200} ry={16} fill="rgba(0,0,0,0.25)" />
-    <path d="M82 190 Q 20 230 50 330 Q 70 280 95 230 Z" fill="#3B2414" stroke={GARIS} strokeWidth={6} strokeLinejoin="round" />
-    {[118, 170, 318, 370].map((lx) => (
-      <g key={lx}>
-        <rect x={lx} y={250} width={32} height={142} rx={12} fill="#7A4A1E" stroke={GARIS} strokeWidth={6} />
-        <rect x={lx - 2} y={372} width={36} height={22} rx={5} fill="#2A1A10" stroke={GARIS} strokeWidth={5} />
-      </g>
-    ))}
-    <ellipse cx={250} cy={225} rx={178} ry={88} fill="#8D5524" stroke={GARIS} strokeWidth={6} />
-    {/* Pelana merah putih */}
-    <path d="M200 145 Q 250 130 300 145 L 305 210 Q 250 225 195 210 Z" fill="#E53935" stroke={GARIS} strokeWidth={5} />
-    <path d="M198 180 Q 250 192 302 180 L 305 210 Q 250 225 195 210 Z" fill="#FAFAFA" stroke={GARIS} strokeWidth={5} />
-    <g transform={`rotate(${angguk} 380 190)`}>
-      <path d="M350 200 L 400 50 L 470 70 L 430 230 Z" fill="#8D5524" stroke={GARIS} strokeWidth={6} strokeLinejoin="round" />
-      <path d="M398 52 Q 360 100 352 196 L 372 196 Q 380 110 420 58 Z" fill="#3B2414" />
-      <ellipse cx={470} cy={84} rx={74} ry={38} transform="rotate(28 470 84)" fill="#8D5524" stroke={GARIS} strokeWidth={6} />
-      <path d="M418 36 L 426 0 L 446 36 Z" fill="#8D5524" stroke={GARIS} strokeWidth={5} strokeLinejoin="round" />
-      <circle cx={452} cy={66} r={8} fill={GARIS} />
-      <circle cx={520} cy={112} r={6} fill={GARIS} />
-    </g>
-  </g>
-);
-
-const Bola: React.FC<{ readonly x: number; readonly y: number; readonly r: number; readonly rot?: number }> = ({
-  x,
-  y,
-  r,
-  rot = 0,
 }) => {
+  const f = useCurrentFrame();
+  const kedip = (f + 13) % 70 < 4 ? 0.1 : 1;
+  return (
+    <g transform={`translate(${x} ${kakiY}) scale(${skala}) translate(-260 -400)`}>
+      <ellipse cx={250} cy={398} rx={200} ry={16} fill="rgba(0,0,0,0.25)" />
+      <path d="M82 190 Q 20 230 50 330 Q 70 280 95 230 Z" fill="#3B2414" stroke={GARIS} strokeWidth={6} strokeLinejoin="round" />
+      {[118, 170, 318, 370].map((lx) => (
+        <g key={lx}>
+          <rect x={lx} y={250} width={34} height={142} rx={14} fill="#7A4A1E" stroke={GARIS} strokeWidth={6} />
+          <rect x={lx - 2} y={372} width={38} height={22} rx={6} fill="#2A1A10" stroke={GARIS} strokeWidth={5} />
+        </g>
+      ))}
+      <ellipse cx={250} cy={225} rx={178} ry={90} fill="#9A5E2C" stroke={GARIS} strokeWidth={6} />
+      <path d="M200 145 Q 250 130 300 145 L 305 210 Q 250 225 195 210 Z" fill="#E53935" stroke={GARIS} strokeWidth={5} />
+      <path d="M198 180 Q 250 192 302 180 L 305 210 Q 250 225 195 210 Z" fill="#FAFAFA" stroke={GARIS} strokeWidth={5} />
+      <g transform={`rotate(${angguk} 380 190)`}>
+        <path d="M350 200 L 400 50 L 470 70 L 430 230 Z" fill="#9A5E2C" stroke={GARIS} strokeWidth={6} strokeLinejoin="round" />
+        <path d="M398 52 Q 360 100 352 196 L 372 196 Q 380 110 420 58 Z" fill="#3B2414" />
+        <ellipse cx={470} cy={84} rx={76} ry={42} transform="rotate(28 470 84)" fill="#9A5E2C" stroke={GARIS} strokeWidth={6} />
+        <path d="M418 36 L 426 0 L 446 36 Z" fill="#9A5E2C" stroke={GARIS} strokeWidth={5} strokeLinejoin="round" />
+        <g transform={`translate(0 64) scale(1 ${kedip}) translate(0 -64)`}>
+          <ellipse cx={452} cy={64} rx={13} ry={16} fill="white" stroke={GARIS} strokeWidth={4} />
+          <circle cx={455} cy={67} r={7} fill={GARIS} />
+        </g>
+        <circle cx={522} cy={114} r={6} fill={GARIS} />
+      </g>
+    </g>
+  );
+};
+
+const Bola: React.FC<{ readonly x: number; readonly y: number; readonly r: number; readonly rot?: number }> = ({ x, y, r, rot = 0 }) => {
   const titik = new Array(5).fill(0).map((_, i) => {
     const a = (i * 72 - 90) * (Math.PI / 180);
     return [Math.cos(a) * 17, Math.sin(a) * 17];
@@ -468,48 +401,42 @@ const Gawang: React.FC<{ readonly x0: number; readonly x1: number; readonly bawa
   getar = 0,
 }) => {
   const atas = bawah - tinggi;
+  const jarak = Math.max(18, tinggi / 11);
   const garis: React.ReactNode[] = [];
-  for (let x = x0 + 24; x < x1; x += 30) {
-    garis.push(<line key={`v${x}`} x1={x + getar} y1={atas} x2={x - getar} y2={bawah} stroke="rgba(255,255,255,0.45)" strokeWidth={2} />);
+  for (let x = x0 + jarak; x < x1; x += jarak) {
+    garis.push(<line key={`v${x}`} x1={x + getar} y1={atas} x2={x - getar} y2={bawah} stroke="rgba(255,255,255,0.35)" strokeWidth={2} />);
   }
-  for (let y = atas + 24; y < bawah; y += 30) {
-    garis.push(<line key={`h${y}`} x1={x0} y1={y + getar} x2={x1} y2={y + getar} stroke="rgba(255,255,255,0.45)" strokeWidth={2} />);
+  for (let y = atas + jarak; y < bawah; y += jarak) {
+    garis.push(<line key={`h${y}`} x1={x0} y1={y + getar} x2={x1} y2={y + getar} stroke="rgba(255,255,255,0.35)" strokeWidth={2} />);
   }
+  const t = Math.max(10, tinggi * 0.05);
   return (
     <g>
-      <rect x={x0} y={atas} width={x1 - x0} height={tinggi} fill="rgba(10,30,20,0.35)" />
+      <rect x={x0} y={atas} width={x1 - x0} height={tinggi} fill="rgba(20,10,30,0.45)" />
       {garis}
-      <path
-        d={`M${x0} ${bawah} V${atas} H${x1} V${bawah}`}
-        stroke={GARIS}
-        strokeWidth={Math.max(16, tinggi * 0.07)}
-        fill="none"
-        strokeLinejoin="round"
-      />
-      <path
-        d={`M${x0} ${bawah} V${atas} H${x1} V${bawah}`}
-        stroke="white"
-        strokeWidth={Math.max(10, tinggi * 0.05)}
-        fill="none"
-        strokeLinejoin="round"
-      />
+      <path d={`M${x0} ${bawah} V${atas} H${x1} V${bawah}`} stroke={GARIS} strokeWidth={t + 8} fill="none" strokeLinejoin="round" />
+      <path d={`M${x0} ${bawah} V${atas} H${x1} V${bawah}`} stroke="#F4F1EA" strokeWidth={t} fill="none" strokeLinejoin="round" />
     </g>
   );
 };
 
-const PapanSkor: React.FC<{
-  readonly x: number;
-  readonly y: number;
-  readonly s: number;
-  readonly skor: string;
-  readonly cap?: number; // 0..1 cap "WO"
-}> = ({ x, y, s, skor, cap = 0 }) => (
+/** Papan skor stadion (benda di dalam adegan, bukan tempelan teks). */
+const PapanSkor: React.FC<{ readonly x: number; readonly y: number; readonly s: number; readonly skor: string; readonly cap?: number }> = ({
+  x,
+  y,
+  s,
+  skor,
+  cap = 0,
+}) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
-    <rect x={-400} y={-85} width={800} height={170} rx={26} fill="#111" stroke="#F2C51F" strokeWidth={8} />
-    <text x={-300} y={26} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={76} fill="#FF5A4E">
+    <rect x={-30} y={70} width={20} height={200} fill="#2A2238" />
+    <rect x={10} y={70} width={20} height={200} fill="#2A2238" />
+    <rect x={-400} y={-90} width={800} height={180} rx={20} fill="#15101F" stroke={GARIS} strokeWidth={8} />
+    <rect x={-384} y={-74} width={768} height={148} rx={12} fill="#0B0814" />
+    <text x={-300} y={26} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={76} fill="#FF6B5E">
       MU
     </text>
-    <text x={-100} y={30} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={88} fill="white">
+    <text x={-100} y={30} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={88} fill="#FFE9A8">
       {skor}
     </text>
     <text x={225} y={22} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={52} fill="#8FD3FF">
@@ -526,31 +453,9 @@ const PapanSkor: React.FC<{
   </g>
 );
 
-const Label: React.FC<{
-  readonly x: number;
-  readonly y: number;
-  readonly teks: string;
-  readonly s: number;
-  readonly ukuran?: number;
-  readonly rot?: number;
-  readonly bg?: string;
-  readonly warna?: string;
-}> = ({ x, y, teks, s, ukuran = 70, rot = 0, bg = "#F2C51F", warna = GARIS }) => {
-  if (s <= 0) return null;
-  const w = teks.length * ukuran * 0.62 + ukuran * 0.9;
-  const h = ukuran * 1.45;
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
-      <rect x={-w / 2} y={-h / 2 + 8} width={w} height={h} rx={h * 0.28} fill={GARIS} />
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h * 0.28} fill={bg} stroke={GARIS} strokeWidth={6} />
-      <text x={0} y={ukuran * 0.36} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={ukuran} fill={warna}>
-        {teks}
-      </text>
-    </g>
-  );
-};
-
 const Bintang: React.FC<{ readonly x: number; readonly y: number; readonly s: number }> = ({ x, y, s }) => {
+  const f = useCurrentFrame();
+  if (s <= 0) return null;
   const d = new Array(10)
     .fill(0)
     .map((_, i) => {
@@ -560,7 +465,8 @@ const Bintang: React.FC<{ readonly x: number; readonly y: number; readonly s: nu
     })
     .join(" L");
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g transform={`translate(${x} ${y}) scale(${s}) rotate(${Math.sin(f * 0.1 + x) * 6})`}>
+      <circle r={90} fill="rgba(255,213,79,0.25)" />
       <path d={`M${d} Z`} fill="#FFD54F" stroke={GARIS} strokeWidth={6} strokeLinejoin="round" />
     </g>
   );
@@ -577,9 +483,9 @@ const NotMusik: React.FC<{ readonly x: number; readonly y: number; readonly mula
         return (
           <text
             key={i}
-            x={x + (i % 2 ? 1 : -1) * (70 + t * 2.5)}
+            x={x + (i % 2 ? 1 : -1) * (90 + t * 2.5)}
             y={y - t * 6}
-            fontSize={70}
+            fontSize={74}
             fontFamily="serif"
             fill={["#FFE082", "#FFFFFF", "#80DEEA", "#FFAB91"][i]}
             stroke={GARIS}
@@ -595,11 +501,64 @@ const NotMusik: React.FC<{ readonly x: number; readonly y: number; readonly mula
   );
 };
 
+const Koin: React.FC<{ readonly mulai: number }> = ({ mulai }) => {
+  const f = useCurrentFrame();
+  return (
+    <>
+      {new Array(22).fill(0).map((_, i) => {
+        const t = f - mulai - i * 2;
+        if (t < 0) return null;
+        const y = -80 + t * (22 + rand(i) * 10);
+        if (y > 1500) return null;
+        return (
+          <g key={i} transform={`translate(${60 + rand(i + 4) * 960} ${y}) scale(${Math.cos(t * 0.3 + i)} 1)`}>
+            <circle r={34} fill="#FFC928" stroke={GARIS} strokeWidth={5} />
+            <circle r={22} fill="none" stroke="#D49A00" strokeWidth={4} />
+          </g>
+        );
+      })}
+    </>
+  );
+};
+
 // ---------------------------------------------------------------------------
-// Latar: stadion malam
+// Latar: stadion malam dengan palet langit yang sama seperti hutan monster
 // ---------------------------------------------------------------------------
 
-const WARNA_PENONTON = ["#E53935", "#FAFAFA", "#E53935", "#FFD54F", "#C62828", "#90CAF9", "#212121"];
+const LangitMalam: React.FC = () => {
+  const frame = useCurrentFrame();
+  return (
+    <>
+      <defs>
+        <linearGradient id="langit-mu" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1E1238" />
+          <stop offset="0.16" stopColor="#4B2463" />
+          <stop offset="0.36" stopColor="#C4566B" />
+          <stop offset="0.48" stopColor="#F7A56A" />
+        </linearGradient>
+        <radialGradient id="sorot-mu">
+          <stop offset="0" stopColor="rgba(255,244,214,0.9)" />
+          <stop offset="0.3" stopColor="rgba(255,230,190,0.3)" />
+          <stop offset="1" stopColor="rgba(255,220,180,0)" />
+        </radialGradient>
+      </defs>
+      <rect width={1080} height={1920} fill="url(#langit-mu)" />
+      {new Array(30).fill(0).map((_, i) => (
+        <circle
+          key={i}
+          cx={rand(i) * 1080}
+          cy={rand(i + 50) * 420}
+          r={1.5 + rand(i + 9) * 2.5}
+          fill="white"
+          opacity={0.4 + 0.5 * Math.abs(Math.sin(frame * 0.05 + i))}
+        />
+      ))}
+      <circle cx={860} cy={250} r={70} fill="#FFF3D6" opacity={0.95} />
+      <circle cx={838} cy={236} r={14} fill="#F1DDB5" />
+      <circle cx={882} cy={272} r={10} fill="#F1DDB5" />
+    </>
+  );
+};
 
 const Stadion: React.FC<{ readonly garis?: "tengah" | "kotak" | "lebar"; readonly heboh?: number; readonly kosong?: boolean }> = ({
   garis = "tengah",
@@ -608,125 +567,139 @@ const Stadion: React.FC<{ readonly garis?: "tengah" | "kotak" | "lebar"; readonl
 }) => {
   const frame = useCurrentFrame();
   const stripes = [];
-  let y = 820;
-  let h = 50;
+  let y = 900;
+  let h = 46;
   let i = 0;
   while (y < 1920) {
-    stripes.push(<rect key={i} x={0} y={y} width={1080} height={h} fill={i % 2 ? "#3A9440" : "#43A649"} />);
+    stripes.push(<rect key={i} x={0} y={y} width={1080} height={h} fill={i % 2 ? "#2F4A2A" : "#36552F"} />);
     y += h;
     h *= 1.18;
     i++;
   }
+  const putih = "rgba(244,241,234,0.55)";
   return (
     <>
-      <rect width={1080} height={1920} fill="url(#langit)" />
-      <defs>
-        <linearGradient id="langit" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#070C22" />
-          <stop offset="0.4" stopColor="#18244E" />
-          <stop offset="1" stopColor="#18244E" />
-        </linearGradient>
-        <radialGradient id="sorot">
-          <stop offset="0" stopColor="rgba(255,255,230,0.95)" />
-          <stop offset="0.25" stopColor="rgba(255,255,210,0.35)" />
-          <stop offset="1" stopColor="rgba(255,255,200,0)" />
-        </radialGradient>
-      </defs>
-      {/* Tribun */}
-      <path d="M0 300 Q 540 250 1080 300 V 800 H0 Z" fill="#1C2033" />
+      <LangitMalam />
+      {/* Tribun: siluet ungu, penonton kepala-kepala kecil */}
+      <path d="M0 560 Q 540 470 1080 560 V 900 H0 Z" fill="#3B2350" />
+      <path d="M0 640 Q 540 560 1080 640 V 900 H0 Z" fill="#30203F" />
       {kosong
         ? null
-        : new Array(330).fill(0).map((_, k) => {
-            const baris = Math.floor(k / 30);
-            const kolom = k % 30;
-            const cx = kolom * 37 + 12 + (baris % 2) * 18 + rand(k) * 8;
-            const cy = 330 + baris * 42 + rand(k + 9) * 6;
-            const lompat = Math.max(0, Math.sin(frame * 0.35 + rand(k + 3) * 6.28)) * 10 * heboh;
+        : new Array(220).fill(0).map((_, k) => {
+            const baris = Math.floor(k / 28);
+            const kolom = k % 28;
+            const cx = kolom * 40 + 10 + (baris % 2) * 20 + rand(k) * 8;
+            const cy = 610 + baris * 36 + rand(k + 9) * 6;
+            const lompat = Math.max(0, Math.sin(frame * 0.35 + rand(k + 3) * 6.28)) * 9 * heboh;
+            const merah = rand(k + 1) < 0.45;
             return (
               <g key={k} transform={`translate(${cx} ${cy - lompat})`}>
-                <rect x={-12} y={8} width={24} height={26} rx={8} fill={WARNA_PENONTON[Math.floor(rand(k + 1) * 7)]} />
-                <circle r={11} fill={KULIT[Math.floor(rand(k + 2) * 6)]} />
+                <rect x={-12} y={8} width={24} height={22} rx={9} fill={merah ? "#A8323A" : "#5A3E6E"} />
+                <circle r={11} fill={merah ? "#C98A6B" : "#8C6A86"} />
               </g>
             );
           })}
       {/* Lampu stadion */}
-      {[110, 970].map((lx) => (
+      {[90, 990].map((lx) => (
         <g key={lx}>
-          <rect x={lx - 6} y={140} width={12} height={170} fill="#2E3550" />
-          <rect x={lx - 70} y={100} width={140} height={60} rx={8} fill="#3A4466" stroke="#0A0E1F" strokeWidth={4} />
+          <rect x={lx - 7} y={420} width={14} height={180} fill="#2A1C3A" />
+          <rect x={lx - 70} y={380} width={140} height={56} rx={10} fill="#3A2A4D" stroke="#1A1028" strokeWidth={4} />
           {[0, 1, 2, 3].map((j) => (
-            <circle key={j} cx={lx - 48 + j * 32} cy={130} r={12} fill="#FFFDE7" />
+            <circle key={j} cx={lx - 48 + j * 32} cy={408} r={11} fill="#FFF3D6" />
           ))}
-          <circle cx={lx} cy={130} r={260} fill="url(#sorot)" />
+          <circle cx={lx} cy={408} r={240} fill="url(#sorot-mu)" />
         </g>
       ))}
-      {/* Papan iklan LED */}
-      <rect x={0} y={770} width={1080} height={56} fill="#B71C1C" />
-      <text
-        x={540 - ((frame * 3) % 540)}
-        y={810}
-        fontFamily={FONT}
-        fontWeight={800}
-        fontSize={34}
-        fill="#FFF59D"
-        letterSpacing={3}
-      >
-        WHAT IF? • MU vs PRABOWO • WHAT IF? • MU vs PRABOWO • WHAT IF? • MU vs PRABOWO •
-      </text>
-      {/* Rumput */}
+      <rect x={0} y={872} width={1080} height={36} fill="#5B2238" />
       {stripes}
       {garis === "tengah" ? (
         <>
-          <line x1={0} y1={1180} x2={1080} y2={1180} stroke="rgba(255,255,255,0.85)" strokeWidth={10} />
-          <ellipse cx={540} cy={1180} rx={330} ry={110} stroke="rgba(255,255,255,0.85)" strokeWidth={10} fill="none" />
-          <ellipse cx={540} cy={1180} rx={14} ry={6} fill="white" />
+          <line x1={0} y1={1230} x2={1080} y2={1230} stroke={putih} strokeWidth={9} />
+          <ellipse cx={540} cy={1230} rx={330} ry={105} stroke={putih} strokeWidth={9} fill="none" />
         </>
       ) : garis === "kotak" ? (
         <>
-          <path d="M60 1180 L 0 1560 M1020 1180 L 1080 1560" stroke="rgba(255,255,255,0.85)" strokeWidth={10} />
-          <line x1={0} y1={1180} x2={1080} y2={1180} stroke="rgba(255,255,255,0.85)" strokeWidth={10} />
-          <path d="M260 1180 L 200 1300 H 880 L 820 1180" stroke="rgba(255,255,255,0.85)" strokeWidth={10} fill="none" />
+          <line x1={0} y1={1200} x2={1080} y2={1200} stroke={putih} strokeWidth={9} />
+          <path d="M240 1200 L 170 1330 H 910 L 840 1200" stroke={putih} strokeWidth={9} fill="none" />
+          <ellipse cx={540} cy={1440} rx={16} ry={7} fill={putih} />
         </>
       ) : (
         <>
-          <line x1={0} y1={1240} x2={1080} y2={1240} stroke="rgba(255,255,255,0.85)" strokeWidth={8} />
-          <line x1={540} y1={880} x2={540} y2={1920} stroke="rgba(255,255,255,0.85)" strokeWidth={8} />
-          <ellipse cx={540} cy={1240} rx={170} ry={80} stroke="rgba(255,255,255,0.85)" strokeWidth={8} fill="none" />
+          <line x1={0} y1={1240} x2={1080} y2={1240} stroke={putih} strokeWidth={8} />
+          <line x1={540} y1={920} x2={540} y2={1920} stroke={putih} strokeWidth={8} />
+          <ellipse cx={540} cy={1240} rx={170} ry={78} stroke={putih} strokeWidth={8} fill="none" />
         </>
       )}
+      {/* Kunang-kunang / debu cahaya seperti di hutan */}
+      {new Array(10).fill(0).map((_, k) => (
+        <circle
+          key={`k${k}`}
+          cx={(rand(k + 100) * 1080 + Math.sin(frame * 0.02 + k) * 50) % 1080}
+          cy={700 + rand(k + 200) * 500 + Math.cos(frame * 0.03 + k * 2) * 30}
+          r={4}
+          fill="#F4FF81"
+          opacity={0.25 + 0.5 * Math.abs(Math.sin(frame * 0.08 + k))}
+        />
+      ))}
     </>
   );
 };
 
+/** Latar close-up: langit malam + lampu stadion buram (bokeh). */
+const LatarCloseUp: React.FC<{ readonly warna?: string }> = ({ warna = "#36552F" }) => (
+  <>
+    <LangitMalam />
+    {new Array(9).fill(0).map((_, k) => (
+      <circle key={k} cx={rand(k + 40) * 1080} cy={420 + rand(k + 60) * 420} r={50 + rand(k + 80) * 70} fill="#FFE0B0" opacity={0.18} />
+    ))}
+    <path d="M0 980 Q 540 920 1080 980 V1920 H0 Z" fill={warna} />
+  </>
+);
+
 // ---------------------------------------------------------------------------
-// Adegan 1 — HOOK: 11 lawan 1
+// Adegan 1 — HOOK: 11 lawan 1 (lebar), lalu close-up Pak Prabowo
 // ---------------------------------------------------------------------------
 
-const BARIS_BELAKANG = [150, 280, 410, 540, 670, 800, 930];
-const BARIS_DEPAN = [215, 410, 670, 865];
+const BELAKANG = [130, 265, 400, 540, 680, 815, 950];
+const DEPAN = [200, 400, 680, 880];
 const NOMOR = [1, 2, 4, 5, 6, 7, 8, 10, 11, 17, 18];
+
+const SebelasPemain: React.FC<{
+  readonly muncul?: (i: number) => number;
+  readonly joget?: (i: number) => number | undefined;
+  readonly bingung?: (i: number) => boolean;
+}> = ({ muncul = () => 1, joget = () => undefined, bingung = () => false }) => (
+  <>
+    {[
+      ...BELAKANG.map((x) => ({ x, kakiY: 1080, skala: 0.3 })),
+      ...DEPAN.map((x) => ({ x, kakiY: 1220, skala: 0.38 })),
+    ].map((p, i) => {
+      const s = muncul(i);
+      return s > 0 ? (
+        <PemainMU key={i} {...p} skala={p.skala * s} nomor={NOMOR[i]} seed={i} joget={joget(i)} bingung={bingung(i)} />
+      ) : null;
+    })}
+  </>
+);
 
 const A1Hook: React.FC<VisualProps> = ({ kataFrame }) => {
   const f = useCurrentFrame();
   const k = kataFrame;
-  const tiap = (k[3] - k[0]) / 11;
-  const masuk = interpolate(f, [k[3], k[3] + 16], [0, 1], { ...clamp, easing: ease });
-  const pemain = [
-    ...BARIS_BELAKANG.map((x) => ({ x, kakiY: 1010, skala: 0.36 })),
-    ...BARIS_DEPAN.map((x) => ({ x, kakiY: 1110, skala: 0.44 })),
-  ];
+  if (f < k[3]) {
+    const tiap = (k[3] - 6 - k[0]) / 11;
+    return (
+      <Layar>
+        <Stadion heboh={0.4} />
+        <SebelasPemain muncul={(i) => pop(f, k[0] + i * tiap, 8)} />
+      </Layar>
+    );
+  }
+  const g = f - k[3];
+  const lambai = -150 + Math.sin(g * 0.35) * 25;
   return (
     <Layar>
-      <Stadion heboh={0.4} />
-      {pemain.map((p, i) => {
-        const s = pop(f, k[0] + i * tiap, 8);
-        return s > 0 ? (
-          <Pemain key={i} {...p} skala={p.skala * s} nomor={NOMOR[i]} seed={i} kiri={[15, -120]} kanan={[15, -120]} sombong />
-        ) : null;
-      })}
-      <Prabowo x={interpolate(masuk, [0, 1], [1350, 560])} kakiY={1440} skala={1.02} kiri={[10, 0]} kanan={[14, 0]} mata="senyum" />
-      <Label x={840} y={880} teks="75 TAHUN" s={pop(f, k[8])} rot={-8} />
-      <Label x={250} y={620} teks="11 PEMAIN" s={pop(f, k[1])} rot={6} bg="#FF5A4E" warna="white" />
+      <LatarCloseUp />
+      <Prabowo x={540} kakiY={2050} skala={2.4} kanan={g > 8 ? lambai : -16} senyumMata={f >= k[8]} mulut={f >= k[8] ? 0.35 : 0} />
     </Layar>
   );
 };
@@ -739,34 +712,22 @@ const A2Harga: React.FC<VisualProps> = ({ kataFrame }) => {
   const f = useCurrentFrame();
   const k = kataFrame;
   const jatuh = interpolate(f, [k[6] - 4, k[6] + 10], [-300, 560], { ...clamp, easing: Easing.out(Easing.bounce) });
+  const pamer = Math.sin(f * 0.3) * 12;
   return (
     <Layar>
       <Stadion heboh={0.2} />
-      {new Array(22).fill(0).map((_, i) => {
-        const t = f - k[6] - i * 2;
-        if (t < 0) return null;
-        const y = -80 + t * (22 + rand(i) * 10);
-        if (y > 1500) return null;
-        return (
-          <g key={i} transform={`translate(${60 + rand(i + 4) * 960} ${y}) scale(${Math.cos(t * 0.3 + i)} 1)`}>
-            <circle r={34} fill="#FFC928" stroke={GARIS} strokeWidth={5} />
-            <text y={14} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={38} fill="#B8860B">
-              Rp
-            </text>
-          </g>
-        );
-      })}
-      <Pemain x={250} kakiY={1480} skala={0.98} nomor={7} seed={1} kiri={[15, -120]} kanan={[15, -120]} sombong />
-      <Pemain x={830} kakiY={1480} skala={0.98} nomor={8} seed={4} kiri={[15, -120]} kanan={[15, -120]} sombong />
-      <Pemain x={540} kakiY={1520} skala={1.08} nomor={10} seed={2} kiri={[15, -120]} kanan={[150, 10]} sombong />
+      <Koin mulai={k[6]} />
+      <PemainMU x={235} kakiY={1440} skala={0.72} nomor={7} seed={1} kanan={-30 + pamer} kiri={30} />
+      <PemainMU x={845} kakiY={1440} skala={0.72} nomor={8} seed={4} kanan={-30} kiri={30 - pamer} />
+      <PemainMU x={540} kakiY={1480} skala={0.82} nomor={10} seed={2} kanan={-150 + pamer} mulut={f > k[6] ? 0.5 : 0} />
       <g transform={`translate(540 ${jatuh}) rotate(${Math.sin(f * 0.15) * 4})`}>
         <line x1={0} y1={-260} x2={0} y2={-110} stroke={GARIS} strokeWidth={6} />
-        <path d="M-300 -110 H 260 L 330 0 L 260 110 H -300 Z" fill="#FFF3C4" stroke={GARIS} strokeWidth={8} strokeLinejoin="round" />
+        <path d="M-300 -110 H 260 L 330 0 L 260 110 H -300 Z" fill="#FFF3D6" stroke={GARIS} strokeWidth={8} strokeLinejoin="round" />
         <circle cx={250} cy={0} r={16} fill={GARIS} />
         <text x={-20} y={-30} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={46} fill="#6D4C41">
           HARGA SKUAD
         </text>
-        <text x={-20} y={60} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={78} fill="#C62828">
+        <text x={-20} y={60} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={78} fill="#B71C1C">
           Rp 13 TRILIUN
         </text>
       </g>
@@ -775,23 +736,31 @@ const A2Harga: React.FC<VisualProps> = ({ kataFrame }) => {
 };
 
 // ---------------------------------------------------------------------------
-// Adegan 3 — Belokan: mantan jenderal, hobi naik kuda
+// Adegan 3 — Belokan: close-up hormat + bintang, lalu lebar dengan kuda
 // ---------------------------------------------------------------------------
 
 const A3Jenderal: React.FC<VisualProps> = ({ kataFrame }) => {
   const f = useCurrentFrame();
   const k = kataFrame;
-  const hormat = f >= k[5];
-  const angguk = f >= k[9] ? Math.sin((f - k[9]) * 0.5) * 14 * Math.exp(-(f - k[9]) / 30) : Math.sin(f * 0.08) * 2;
+  if (f < k[7]) {
+    const hormat = f >= k[5];
+    return (
+      <Layar>
+        <LatarCloseUp />
+        <Prabowo x={540} kakiY={2080} skala={2.3} hormat={hormat} />
+        {[0, 1, 2, 3].map((i) => (
+          <Bintang key={i} x={300 + i * 160} y={330 + (i === 1 || i === 2 ? -30 : 0)} s={pop(f, k[6] + i * 3, 9) * 0.9} />
+        ))}
+      </Layar>
+    );
+  }
+  const g = f - k[9];
+  const angguk = g > 0 ? Math.sin(g * 0.5) * 16 * Math.exp(-g / 30) : Math.sin(f * 0.08) * 2;
   return (
     <Layar>
       <Stadion heboh={0.2} />
-      <Kuda x={330} kakiY={1300} skala={1.15} angguk={angguk} />
-      <Prabowo x={640} kakiY={1470} skala={1.05} hormat={hormat} mata={hormat ? "buka" : "senyum"} />
-      {[0, 1, 2, 3].map((i) => (
-        <Bintang key={i} x={420 + i * 145} y={700} s={pop(f, k[6] + i * 3, 9) * 0.95} />
-      ))}
-      <Label x={250} y={880} teks="HIEEE!" s={pop(f, k[9])} rot={-10} bg="white" />
+      <Kuda x={380} kakiY={1360} skala={1.05} angguk={angguk} />
+      <Prabowo x={800} kakiY={1420} skala={0.72} kanan={-150 + Math.sin(f * 0.3) * 15} senyumMata={g > 0} mulut={g > 0 ? 0.4 : 0} lirik={-1} />
     </Layar>
   );
 };
@@ -807,13 +776,11 @@ const A4Joget: React.FC<VisualProps> = ({ kataFrame }) => {
   return (
     <Layar>
       <Stadion heboh={joget !== undefined ? 1 : 0.3} />
-      <Pemain x={180} kakiY={1050} skala={0.4} nomor={9} seed={3} kiri={[10, 0]} kanan={[10, 0]} bingung={f >= k[3]} />
-      <Pemain x={900} kakiY={1050} skala={0.4} nomor={11} seed={5} kiri={[10, 0]} kanan={[10, 0]} bingung={f >= k[3]} />
-      <Prabowo x={540} kakiY={1380} skala={0.95} joget={joget} mata="senyum" />
-      <Bola x={700} y={1350} r={42} />
-      {joget !== undefined ? <NotMusik x={540} y={780} mulai={k[6]} /> : null}
-      <Label x={540} y={560} teks="PRIIIT!" s={f < k[2] + 10 ? pop(f, k[0]) : interpolate(f, [k[2] + 10, k[2] + 16], [1, 0], clamp)} ukuran={90} bg="white" />
-      <Label x={540} y={560} teks="JOGET GEMOY" s={pop(f, k[6])} rot={-5} />
+      <PemainMU x={170} kakiY={1150} skala={0.36} nomor={9} seed={3} bingung={f >= k[3]} />
+      <PemainMU x={910} kakiY={1150} skala={0.36} nomor={11} seed={5} bingung={f >= k[3]} />
+      <Prabowo x={540} kakiY={1420} skala={0.85} joget={joget} lirik={f >= k[2] && f < k[6] ? 1 : 0} />
+      <Bola x={760} y={1390} r={44} />
+      {joget !== undefined ? <NotMusik x={540} y={820} mulai={k[6]} /> : null}
     </Layar>
   );
 };
@@ -825,43 +792,45 @@ const A4Joget: React.FC<VisualProps> = ({ kataFrame }) => {
 const A5IkutJoget: React.FC<VisualProps> = ({ kataFrame }) => {
   const f = useCurrentFrame();
   const k = kataFrame;
-  const pemain = [
-    ...BARIS_BELAKANG.map((x, i) => ({ x, kakiY: 1000, skala: 0.36, mulai: k[9] + i * 2 })),
-    { x: 150, kakiY: 1250, skala: 0.55, mulai: k[3] },
-    { x: 340, kakiY: 1170, skala: 0.48, mulai: k[9] + 3 },
-    { x: 740, kakiY: 1170, skala: 0.48, mulai: k[9] + 1 },
-    { x: 930, kakiY: 1250, skala: 0.55, mulai: k[7] },
-  ];
+  const mulai = (i: number) => (i === 7 ? k[3] : i === 10 ? k[7] : k[9] + (i % 7) * 2);
   return (
     <Layar>
       <Stadion heboh={1} />
-      {pemain.map((p, i) => {
-        const j = f >= p.mulai ? f - p.mulai + i * 3 : undefined;
-        return <Pemain key={i} x={p.x} kakiY={p.kakiY} skala={p.skala} nomor={NOMOR[i]} seed={i} joget={j} bingung={j === undefined} />;
-      })}
-      <Prabowo x={540} kakiY={1420} skala={0.78} joget={f} />
-      <NotMusik x={540} y={860} mulai={0} />
-      <Label x={540} y={600} teks={f >= k[9] ? "11 IKUT JOGET!" : f >= k[7] ? "2" : f >= k[3] ? "1" : ""} s={f >= k[3] ? 1 : 0} rot={-4} ukuran={80} />
+      <SebelasPemain joget={(i) => (f >= mulai(i) ? f - mulai(i) + i * 3 : undefined)} bingung={(i) => f < mulai(i)} />
+      <Prabowo x={540} kakiY={1460} skala={0.62} joget={f} />
+      <NotMusik x={540} y={980} mulai={0} />
     </Layar>
   );
 };
 
 // ---------------------------------------------------------------------------
-// Adegan 6 — Penalti, kipernya Bobby
+// Adegan 6 — Penalti (lebar), lalu close-up Bobby si kiper
 // ---------------------------------------------------------------------------
 
 const A6Penalti: React.FC<VisualProps> = ({ kataFrame }) => {
   const f = useCurrentFrame();
   const k = kataFrame;
-  const sb = pop(f, k[4], 12);
+  if (f < k[4]) {
+    return (
+      <Layar>
+        <Stadion garis="kotak" heboh={0.6} />
+        <Gawang x0={170} x1={910} bawah={1200} tinggi={300} />
+        <Bola x={540} y={1430} r={48} />
+      </Layar>
+    );
+  }
+  const g = f - k[4];
   return (
     <Layar>
-      <Stadion garis="kotak" heboh={0.6} />
-      <Gawang x0={150} x1={930} bawah={1185} tinggi={330} />
-      {sb > 0 ? <Bobby x={540} kakiY={1180} skala={1.05 * sb} siaga goyang={Math.sin(f * 0.3) * 6} /> : null}
-      <Bola x={540} y={1430} r={48} />
-      <Label x={540} y={560} teks="PENALTI!" s={pop(f, k[0])} ukuran={88} bg="#FF5A4E" warna="white" rot={-3} />
-      <Label x={540} y={1290} teks="KIPER: BOBBY" s={pop(f, k[4] + 4)} ukuran={56} bg="white" rot={3} />
+      <LatarCloseUp warna="#2F4A2A" />
+      <Gawang x0={-200} x1={1280} bawah={1500} tinggi={760} />
+      <Bobby
+        x={540}
+        kakiY={1480}
+        skala={2.9 * interpolate(g, [0, 8], [0.85, 1], { ...clamp, easing: ease })}
+        siaga
+        goyang={Math.sin(f * 0.3) * 5}
+      />
     </Layar>
   );
 };
@@ -874,7 +843,7 @@ const A7Melambung: React.FC<VisualProps> = ({ kataFrame }) => {
   const f = useCurrentFrame();
   const k = kataFrame;
   const tendang = k[1] + 4;
-  const lari = interpolate(f, [0, tendang], [-60, 330], clamp);
+  const lari = interpolate(f, [0, tendang], [-80, 330], clamp);
   const ayun = interpolate(f, [tendang - 6, tendang, tendang + 8], [25, -55, -20], clamp);
   const t = interpolate(f, [tendang, tendang + 26], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) });
   const bx = 540 + t * 260;
@@ -884,21 +853,20 @@ const A7Melambung: React.FC<VisualProps> = ({ kataFrame }) => {
   return (
     <Layar>
       <Stadion garis="kotak" heboh={0.6} />
-      <Gawang x0={150} x1={930} bawah={1185} tinggi={330} />
-      <Bobby x={540} kakiY={1180} skala={1.05} siaga={f < tendang + 20} menguap={uap} />
+      <Gawang x0={170} x1={910} bawah={1200} tinggi={300} />
+      <Bobby x={540} kakiY={1195} skala={0.95} siaga={f < tendang + 20} menguap={uap} />
       {by > -100 ? <Bola x={bx} y={by} r={br} rot={f * 25} /> : null}
-      <Pemain
+      <PemainMU
         x={lari}
-        kakiY={1530}
-        skala={0.95}
+        kakiY={1520}
+        skala={0.62}
         nomor={7}
         seed={1}
         kaki={f < tendang - 6 ? Math.sin(f * 0.6) * 22 : ayun}
-        kiri={[60, -20]}
-        kanan={[45, -30]}
-        mulut={f > tendang + 10 ? 0.8 : 0}
+        kiri={50}
+        kanan={-50}
+        mulut={f > tendang + 10 ? 0.9 : 0}
       />
-      <Label x={540} y={520} teks="MELAMBUNG!" s={pop(f, k[4])} ukuran={84} rot={-6} />
     </Layar>
   );
 };
@@ -918,27 +886,28 @@ const A8Gol: React.FC<VisualProps> = ({ kataFrame }) => {
   return (
     <Layar>
       <Stadion garis="lebar" heboh={gol ? 1 : 0.4} />
+      {gol ? (
+        <PapanSkor
+          x={540}
+          y={interpolate(f, [k[7], k[7] + 12], [-150, 560], { ...clamp, easing: Easing.out(Easing.back(1.6)) })}
+          s={0.95}
+          skor="0 - 1"
+        />
+      ) : null}
       <Gawang x0={20} x1={250} bawah={1240} tinggi={150} />
       <Gawang x0={830} x1={1060} bawah={1240} tinggi={150} getar={getar} />
-      <Bobby x={150} kakiY={1300} skala={0.55} goyang={f >= k[1] && f < k[1] + 8 ? -12 : 0} />
-      {[340, 440, 640, 740].map((x, i) => (
-        <Pemain key={i} x={x} kakiY={1170 + (i % 2) * 40} skala={0.34} nomor={NOMOR[i + 3]} seed={i + 3} joget={f + i * 7} />
+      <Bobby x={150} kakiY={1300} skala={0.5} goyang={f >= k[1] && f < k[1] + 8 ? -12 : 0} />
+      {[350, 450, 630, 730].map((x, i) => (
+        <PemainMU key={i} x={x} kakiY={1170 + (i % 2) * 40} skala={0.26} nomor={NOMOR[i + 3]} seed={i + 3} joget={f + i * 7} />
       ))}
-      <Prabowo x={540} kakiY={1500} skala={0.72} joget={f} />
-      {!gol || f < k[7] + 6 ? <Bola x={bx} y={by} r={34} rot={f * 18} /> : <Bola x={950} y={1190} r={30} />}
-      <Label x={250} y={980} teks="KOSONG!" s={pop(f, k[6])} ukuran={60} rot={-6} bg="white" />
-      {gol ? (
-        <>
-          <PapanSkor x={540} y={interpolate(f, [k[7], k[7] + 10], [-100, 470], { ...clamp, easing: Easing.out(Easing.back(1.6)) })} s={1} skor="0 - 1" />
-          <Label x={540} y={760} teks="GOOOL!" s={pop(f, k[7])} ukuran={120} rot={-5} />
-        </>
-      ) : null}
+      <Prabowo x={540} kakiY={1490} skala={0.55} joget={f} />
+      {!gol || f < k[7] + 6 ? <Bola x={bx} y={by} r={34} rot={f * 18} /> : <Bola x={950} y={1195} r={30} />}
     </Layar>
   );
 };
 
 // ---------------------------------------------------------------------------
-// Adegan 9 — PUNCHLINE: menang WO
+// Adegan 9 — PUNCHLINE: close-up saling tatap, lalu menang WO
 // ---------------------------------------------------------------------------
 
 const A9WO: React.FC<VisualProps> = ({ kataFrame }) => {
@@ -948,23 +917,10 @@ const A9WO: React.FC<VisualProps> = ({ kataFrame }) => {
   if (f < potong) {
     return (
       <Layar>
-        <Stadion heboh={0.3} />
-        <Pemain x={300} kakiY={1470} skala={0.98} nomor={10} seed={2} kiri={[15, -120]} kanan={[15, -120]} bingung={f >= k[7]} />
-        <Prabowo x={790} kakiY={1490} skala={0.98} mata="senyum" kiri={[10, 0]} kanan={[10, 0]} />
-        <text
-          x={545}
-          y={1000 + Math.sin(f * 0.2) * 10}
-          textAnchor="middle"
-          fontFamily={FONT}
-          fontWeight={800}
-          fontSize={220}
-          fill="#F2C51F"
-          stroke={GARIS}
-          strokeWidth={14}
-          paintOrder="stroke"
-        >
-          ?
-        </text>
+        <LatarCloseUp />
+        <PemainMU x={250} kakiY={1950} skala={1.55} nomor={10} seed={2} />
+        <Prabowo x={830} kakiY={1950} skala={1.5} lirik={-1} />
+        {f >= k[7] ? <Tanya x={540} y={620} s={1.4} /> : null}
       </Layar>
     );
   }
@@ -973,27 +929,33 @@ const A9WO: React.FC<VisualProps> = ({ kataFrame }) => {
   return (
     <Layar>
       <Stadion heboh={0.15} kosong />
+      <PapanSkor
+        x={540}
+        y={interpolate(g, [0, 10], [-150, 620], { ...clamp, easing: Easing.out(Easing.back(1.6)) })}
+        s={0.95}
+        skor="3 - 0"
+        cap={pop(f, k[12])}
+      />
       {[260, 540, 820].map((x, i) => (
-        <Pemain
+        <PemainMU
           key={i}
           x={x}
-          kakiY={1330}
-          skala={0.62}
+          kakiY={1400}
+          skala={0.5}
           nomor={[7, 10, 8][i]}
           seed={i + 1}
-          kiri={[155 + Math.sin(g * 0.5 + i) * 15, 10]}
-          kanan={[155 - Math.sin(g * 0.5 + i) * 15, 10]}
-          lompat={Math.abs(Math.sin(g * 0.35 + i)) * 50}
+          kiri={160 + Math.sin(g * 0.5 + i) * 15}
+          kanan={-160 - Math.sin(g * 0.5 + i) * 15}
+          lompat={Math.abs(Math.sin(g * 0.35 + i)) * 60}
           mulut={0.9}
         />
       ))}
       {/* Rumput kering menggelinding: lawannya nggak datang */}
-      <g transform={`translate(${gulung} 1420) rotate(${-g * 9})`}>
+      <g transform={`translate(${gulung} 1440) rotate(${-g * 9})`}>
         <circle r={60} fill="none" stroke="#A1887F" strokeWidth={8} strokeDasharray="20 14" />
         <circle r={38} fill="none" stroke="#8D6E63" strokeWidth={7} strokeDasharray="16 12" />
         <circle r={16} fill="none" stroke="#A1887F" strokeWidth={6} />
       </g>
-      <PapanSkor x={540} y={interpolate(g, [0, 10], [-100, 560], { ...clamp, easing: Easing.out(Easing.back(1.6)) })} s={1} skor="3 - 0" cap={pop(f, k[12])} />
     </Layar>
   );
 };

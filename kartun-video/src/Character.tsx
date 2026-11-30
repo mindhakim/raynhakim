@@ -9,12 +9,21 @@ type Props = {
   readonly blink: number;
   // Leg swing in degrees while walking
   readonly legSwing: number;
+  // Optional: rotation of the left arm (default 18 = resting)
+  readonly armLeft?: number;
+  // Optional outfit/colors so the same character can be reused (e.g. football players)
+  readonly shirt?: string;
+  readonly pants?: string;
+  readonly skin?: string;
+  readonly hair?: string;
+  // Optional shirt number instead of the orange button
+  readonly number?: number;
 };
 
-const SKIN = "#FFD3A5";
-const SHIRT = "#FFC93C";
-const PANTS = "#3D5AFE";
-const HAIR = "#4E342E";
+const SKIN_DEFAULT = "#FFD3A5";
+const SHIRT_DEFAULT = "#FFC93C";
+const PANTS_DEFAULT = "#3D5AFE";
+const HAIR_DEFAULT = "#4E342E";
 const OUTLINE = "#2B2B2B";
 
 export const Character: React.FC<Props> = ({
@@ -22,7 +31,17 @@ export const Character: React.FC<Props> = ({
   mouthOpen,
   blink,
   legSwing,
+  armLeft = 18,
+  shirt,
+  pants,
+  skin,
+  hair,
+  number,
 }) => {
+  const SKIN = skin ?? SKIN_DEFAULT;
+  const SHIRT = shirt ?? SHIRT_DEFAULT;
+  const PANTS = pants ?? PANTS_DEFAULT;
+  const HAIR = hair ?? HAIR_DEFAULT;
   const eyeScaleY = 1 - blink * 0.9;
   const mouthHeight = 6 + mouthOpen * 34;
 
@@ -42,14 +61,20 @@ export const Character: React.FC<Props> = ({
       </g>
 
       {/* Left arm (resting) */}
-      <g transform="rotate(18 120 300)">
+      <g transform={`rotate(${armLeft} 120 300)`}>
         <rect x={95} y={290} width={42} height={140} rx={21} fill={SHIRT} stroke={OUTLINE} strokeWidth={6} />
         <circle cx={116} cy={440} r={26} fill={SKIN} stroke={OUTLINE} strokeWidth={6} />
       </g>
 
       {/* Body */}
       <rect x={120} y={270} width={180} height={190} rx={70} fill={SHIRT} stroke={OUTLINE} strokeWidth={6} />
-      <circle cx={210} cy={360} r={22} fill="#FF7043" stroke={OUTLINE} strokeWidth={5} />
+      {number === undefined ? (
+        <circle cx={210} cy={360} r={22} fill="#FF7043" stroke={OUTLINE} strokeWidth={5} />
+      ) : (
+        <text x={210} y={392} textAnchor="middle" fontFamily='"Jost", sans-serif' fontWeight={800} fontSize={84} fill="white" stroke={OUTLINE} strokeWidth={4} paintOrder="stroke">
+          {number}
+        </text>
+      )}
 
       {/* Right arm (waving) */}
       <g transform={`rotate(${armAngle} 300 300)`}>

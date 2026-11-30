@@ -107,9 +107,13 @@ menulis naskah episode cerita.
 - Musik latar & efek suara buatan kode: `python3 -I scripts/audio_sintetis.py [nama...]`
   (musik `latar-misteri`, `latar-ceria`; sfx `ketuk`, `dum`, `peluit`, `sorak`, `boing`).
 - Tanpa VO, `tempoBaca` di episode mempercepat caption (1.2 = 20% lebih cepat).
-- Karakter tambahan di `src/cerita/episode/MuVsPrabowo.tsx`: pemain bola (`Pemain`),
-  Pak Prabowo versi kartun (`Prabowo`), kucing Bobby (`Bobby`), kuda, bola, gawang,
-  papan skor, dan latar stadion (`Stadion`). Ekspor kalau mau dipakai ulang.
+- **Gaya visual episode cerita = gaya GuaMonster**: karakter kepala bulat bermata
+  besar dengan pipi merah (`Character`, bisa ganti baju lewat prop `shirt`, `pants`,
+  `skin`, `hair`, `number`, `armLeft`), langit malam ungu-oranye seperti `Jungle`,
+  selang-seling shot lebar dan close-up, tanpa tempelan teks selain caption.
+- Karakter tambahan di `src/cerita/episode/MuVsPrabowo.tsx` (gaya yang sama):
+  pemain bola (`PemainMU`), Pak Prabowo versi kartun (`Prabowo`), kucing Bobby,
+  kuda, bola, gawang, papan skor, latar stadion malam. Ekspor kalau mau dipakai ulang.
 - Daftarkan episode di `Root.tsx`: komponen pembungkus kecil +
   `durationInFrames={durasiEpisode(episode, 30)}`.
 
