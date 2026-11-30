@@ -112,7 +112,8 @@ menulis naskah episode cerita.
   import JSON-nya ke `timing:` di episode. Tanpa VO, caption memakai perkiraan
   165 kata/menit.
 - Musik latar & efek suara buatan kode: `python3 -I scripts/audio_sintetis.py [nama...]`
-  (musik `latar-misteri`, `latar-ceria`; sfx `ketuk`, `dum`, `peluit`, `sorak`, `boing`).
+  (musik `latar-misteri`, `latar-ceria`; sfx `ketuk`, `dum`, `peluit`, `sorak`, `boing`,
+  `ciprat`, `angin`).
 - Tanpa VO, `tempoBaca` di episode mempercepat caption (1.2 = 20% lebih cepat).
 - **Gaya visual episode cerita = gaya GuaMonster**: karakter kepala bulat bermata
   besar dengan pipi merah (`Character`, bisa ganti baju lewat prop `shirt`, `pants`,
@@ -120,7 +121,9 @@ menulis naskah episode cerita.
   selang-seling shot lebar dan close-up, tanpa tempelan teks selain caption.
 - Karakter tambahan di `src/cerita/episode/MuVsPrabowo.tsx` (gaya yang sama):
   pemain bola (`PemainMU`), Pak Prabowo versi kartun (`Prabowo`), kucing Bobby,
-  kuda, bola, gawang, papan skor, latar stadion malam. Ekspor kalau mau dipakai ulang.
+  kuda, bola, gawang, papan skor (prop `lawan`), latar stadion malam; semuanya
+  sudah diekspor. Di `MuVsSempak.tsx`: si sempak basah, genangan, cipratan,
+  jemuran, hujan, garis angin, ruang konferensi pers.
 - Daftarkan episode di `Root.tsx`: komponen pembungkus kecil +
   `durationInFrames={durasiEpisode(episode, 30)}`.
 
@@ -134,6 +137,7 @@ sebagai `<Composition>` di `src/Root.tsx`.
 | `Kartun` | Demo 12 detik, anak kecil menyapa (16:9) |
 | `MonsterShort` | Monster bakar ayam, 24 detik, dengan voice over (9:16) |
 | `CeritaGuaMonster` | Demo template CeritaShort: anak di gua monster, 30 detik, tanpa VO (kredit ElevenLabs habis saat dibuat) (9:16) |
+| `MuVsSempakBasah` | "MU vs Sempak Basah", MU kalah 0–1 dari sempak, 36 detik, tanpa VO, musik ceria (9:16). Naskah: `kartun-video/naskah/mu-vs-sempak-basah.md` |
 | `WhatIfMuPrabowo` | "What If: Bisakah MU menang lawan Prabowo?", 50 detik, VO gratis (non-komersial), musik ceria (9:16). Naskah: `kartun-video/naskah/what-if-mu-vs-prabowo.md` |
 
 ### Render di sesi cloud

@@ -23,10 +23,10 @@ const FONT = '"Jost", "Futura", sans-serif';
 const MERAH = "#D93A2B";
 const BIRU_KEMEJA = "#9CCBEA";
 
-const pop = (f: number, mulai: number, lama = 10) =>
+export const pop = (f: number, mulai: number, lama = 10) =>
   interpolate(f, [mulai, mulai + lama], [0, 1], { ...clamp, easing: Easing.out(Easing.back(2.2)) });
 
-const Layar: React.FC<{ readonly children: React.ReactNode }> = ({ children }) => (
+export const Layar: React.FC<{ readonly children: React.ReactNode }> = ({ children }) => (
   <AbsoluteFill>
     <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute" }}>
       {children}
@@ -35,7 +35,7 @@ const Layar: React.FC<{ readonly children: React.ReactNode }> = ({ children }) =
 );
 
 /** Tempatkan karakter 420x620 (telapak kaki di y=600) pada titik x, kakiY. */
-const Tempat: React.FC<{
+export const Tempat: React.FC<{
   readonly x: number;
   readonly kakiY: number;
   readonly skala: number;
@@ -48,7 +48,7 @@ const Tempat: React.FC<{
   </g>
 );
 
-const Tanya: React.FC<{ readonly x: number; readonly y: number; readonly s?: number; readonly seed?: number }> = ({ x, y, s = 1, seed = 0 }) => {
+export const Tanya: React.FC<{ readonly x: number; readonly y: number; readonly s?: number; readonly seed?: number }> = ({ x, y, s = 1, seed = 0 }) => {
   const f = useCurrentFrame();
   return (
     <text
@@ -88,9 +88,10 @@ type PemainP = {
   readonly joget?: number; // frame sejak mulai joget
   readonly bingung?: boolean;
   readonly lompat?: number;
+  readonly baju?: string; // warna baju (default merah MU)
 };
 
-const PemainMU: React.FC<PemainP> = (p) => {
+export const PemainMU: React.FC<PemainP> = (p) => {
   const f = useCurrentFrame();
   const seed = p.seed ?? p.nomor ?? 0;
   let kanan = p.kanan ?? -18;
@@ -117,7 +118,7 @@ const PemainMU: React.FC<PemainP> = (p) => {
           legSwing={kaki}
           mouthOpen={mulut}
           blink={(f + seed * 19) % 88 < 4 ? 1 : 0}
-          shirt={MERAH}
+          shirt={p.baju ?? MERAH}
           pants="#F5F5F5"
           skin={KULIT[seed % KULIT.length]}
           hair={RAMBUT[seed % RAMBUT.length]}
@@ -375,7 +376,7 @@ const Kuda: React.FC<{ readonly x: number; readonly kakiY: number; readonly skal
   );
 };
 
-const Bola: React.FC<{ readonly x: number; readonly y: number; readonly r: number; readonly rot?: number }> = ({ x, y, r, rot = 0 }) => {
+export const Bola: React.FC<{ readonly x: number; readonly y: number; readonly r: number; readonly rot?: number }> = ({ x, y, r, rot = 0 }) => {
   const titik = new Array(5).fill(0).map((_, i) => {
     const a = (i * 72 - 90) * (Math.PI / 180);
     return [Math.cos(a) * 17, Math.sin(a) * 17];
@@ -394,7 +395,7 @@ const Bola: React.FC<{ readonly x: number; readonly y: number; readonly r: numbe
   );
 };
 
-const Gawang: React.FC<{ readonly x0: number; readonly x1: number; readonly bawah: number; readonly tinggi: number; readonly getar?: number }> = ({
+export const Gawang: React.FC<{ readonly x0: number; readonly x1: number; readonly bawah: number; readonly tinggi: number; readonly getar?: number }> = ({
   x0,
   x1,
   bawah,
@@ -422,13 +423,14 @@ const Gawang: React.FC<{ readonly x0: number; readonly x1: number; readonly bawa
 };
 
 /** Papan skor stadion (benda di dalam adegan, bukan tempelan teks). */
-const PapanSkor: React.FC<{ readonly x: number; readonly y: number; readonly s: number; readonly skor: string; readonly cap?: number }> = ({
-  x,
-  y,
-  s,
-  skor,
-  cap = 0,
-}) => (
+export const PapanSkor: React.FC<{
+  readonly x: number;
+  readonly y: number;
+  readonly s: number;
+  readonly skor: string;
+  readonly cap?: number;
+  readonly lawan?: string;
+}> = ({ x, y, s, skor, cap = 0, lawan = "PRABOWO" }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <rect x={-30} y={70} width={20} height={200} fill="#2A2238" />
     <rect x={10} y={70} width={20} height={200} fill="#2A2238" />
@@ -440,8 +442,8 @@ const PapanSkor: React.FC<{ readonly x: number; readonly y: number; readonly s: 
     <text x={-100} y={30} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={88} fill="#FFE9A8">
       {skor}
     </text>
-    <text x={225} y={22} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={52} fill="#8FD3FF">
-      PRABOWO
+    <text x={225} y={22} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={Math.min(64, 340 / (lawan.length * 0.66))} fill="#8FD3FF">
+      {lawan}
     </text>
     {cap > 0 ? (
       <g transform={`translate(260 120) rotate(-12) scale(${cap})`}>
@@ -526,7 +528,7 @@ const Koin: React.FC<{ readonly mulai: number }> = ({ mulai }) => {
 // Latar: stadion malam dengan palet langit yang sama seperti hutan monster
 // ---------------------------------------------------------------------------
 
-const LangitMalam: React.FC = () => {
+export const LangitMalam: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <>
@@ -561,7 +563,7 @@ const LangitMalam: React.FC = () => {
   );
 };
 
-const Stadion: React.FC<{ readonly garis?: "tengah" | "kotak" | "lebar"; readonly heboh?: number; readonly kosong?: boolean }> = ({
+export const Stadion: React.FC<{ readonly garis?: "tengah" | "kotak" | "lebar"; readonly heboh?: number; readonly kosong?: boolean }> = ({
   garis = "tengah",
   heboh = 0.3,
   kosong = false,
@@ -647,7 +649,7 @@ const Stadion: React.FC<{ readonly garis?: "tengah" | "kotak" | "lebar"; readonl
 };
 
 /** Latar close-up: langit malam + lampu stadion buram (bokeh). */
-const LatarCloseUp: React.FC<{ readonly warna?: string }> = ({ warna = "#36552F" }) => (
+export const LatarCloseUp: React.FC<{ readonly warna?: string }> = ({ warna = "#36552F" }) => (
   <>
     <LangitMalam />
     {new Array(9).fill(0).map((_, k) => (

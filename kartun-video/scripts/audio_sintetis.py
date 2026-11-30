@@ -3,7 +3,7 @@
 Pakai:  python3 -I scripts/audio_sintetis.py
 Hasil:  public/musik/latar-misteri.mp3, public/sfx/ketuk.mp3, public/sfx/dum.mp3,
         public/musik/latar-ceria.mp3, public/sfx/peluit.mp3, public/sfx/sorak.mp3,
-        public/sfx/boing.mp3
+        public/sfx/boing.mp3, public/sfx/ciprat.mp3, public/sfx/angin.mp3
 Bisa juga bikin sebagian saja, mis.:  python3 -I scripts/audio_sintetis.py ceria peluit
 
 Musik latar meniru pola video referensi: musik pelan yang terus jalan di bawah
@@ -222,6 +222,37 @@ def boing(path):
     write(path, np.sin(ph) * np.exp(-t * 3.5))
 
 
+def ciprat(path):
+    """Cipratan air (kepeleset di genangan)."""
+    n = int(0.7 * SR)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(21)
+    noise = lowpass(highpass(rng.standard_normal(n), 400), 5000) * np.exp(-t * 7)
+    blub = np.zeros(n)
+    for k in range(6):
+        st = int((0.03 + rng.random() * 0.35) * SR)
+        m = int(0.08 * SR)
+        tt = np.arange(m) / SR
+        f = 500 + rng.random() * 700
+        blub[st : st + m] += np.sin(2 * np.pi * (f + 2500 * tt) * tt) * np.exp(-tt * 40) * 0.6
+    write(path, noise + blub)
+
+
+def angin(path):
+    """Tiupan angin (wusss)."""
+    dur = 1.6
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(33)
+    x = rng.standard_normal(n)
+    # sapuan frekuensi naik-turun
+    lo = lowpass(x, 700)
+    hi = lowpass(x, 2200)
+    sweep = np.sin(np.pi * t / dur)
+    s = lo * (1 - sweep) + highpass(hi, 300) * sweep
+    write(path, s * np.sin(np.pi * t / dur) ** 1.5)
+
+
 def write(path, x, stereo_width=False):
     x = x / (np.max(np.abs(x)) + 1e-9) * 0.9
     if stereo_width:
@@ -256,6 +287,8 @@ if __name__ == "__main__":
         "peluit": lambda: peluit(os.path.join(ROOT, "public/sfx/peluit.mp3")),
         "sorak": lambda: sorak(os.path.join(ROOT, "public/sfx/sorak.mp3")),
         "boing": lambda: boing(os.path.join(ROOT, "public/sfx/boing.mp3")),
+        "ciprat": lambda: ciprat(os.path.join(ROOT, "public/sfx/ciprat.mp3")),
+        "angin": lambda: angin(os.path.join(ROOT, "public/sfx/angin.mp3")),
     }
     for nama in sys.argv[1:] or list(semua):
         semua[nama]()
