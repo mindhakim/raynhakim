@@ -63,6 +63,15 @@ tidak perlu, dan kirim hasil akhirnya sebagai file MP4 (pakai SendUserFile).
 - Draf DM, email, dan konsep kerja sama ada di
   `catatan/tuatuatau-pitching.md`.
 
+### Produk digital (dijual)
+
+- **Jurus Sponsor Pertama**: e-book PDF A5 + 12 template cari sponsor UMKM untuk
+  kreator kecil, berdasarkan pengalaman pitching Tua-Tua Tau. Harga saran
+  Rp59 ribu (promo Rp39 ribu). Sumbernya `produk-digital/jurus-sponsor-pertama/`
+  (`ebook.html` → PDF lewat Playwright, `bahan-jualan.md` = deskripsi & caption).
+- Folder `produk-digital/` sengaja di-.gitignore karena repo ini publik. Kirim
+  PDF ke pemilik dengan SendUserFile; jangan commit file produknya.
+
 ## Suara (ElevenLabs)
 
 - Narator default: **Maliq**, voice_id `EIcz16yo4q5hJFhNay0n`
