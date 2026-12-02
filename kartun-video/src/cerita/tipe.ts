@@ -49,4 +49,6 @@ export type Episode = {
   readonly adegan: readonly Adegan[];
   readonly musik?: { readonly src: string; readonly volume?: number };
   readonly timing?: TimingVO;
+  /** Tanpa VO: kecepatan caption (1 = 165 kata/menit, 1.2 = 20% lebih cepat). */
+  readonly tempoBaca?: number;
 };
